@@ -1,0 +1,1324 @@
+{
+  "dataset": {
+    "total": 2266,
+    "split_counts": {
+      "train": {
+        "Fresh": 597,
+        "Half-Fresh": 552,
+        "Spoiled": 437
+      },
+      "val": {
+        "Fresh": 128,
+        "Half-Fresh": 118,
+        "Spoiled": 94
+      },
+      "test": {
+        "Fresh": 128,
+        "Half-Fresh": 119,
+        "Spoiled": 93
+      },
+      "total": {
+        "Fresh": 853,
+        "Half-Fresh": 789,
+        "Spoiled": 624
+      }
+    },
+    "train_total": 1586,
+    "val_total": 340,
+    "test_total": 340,
+    "img_size": 224,
+    "seed": 42,
+    "epochs": 20,
+    "batch_size": 32
+  },
+  "models": {
+    "Custom CNN (Baseline)": {
+      "test_accuracy": 0.9,
+      "macro_precision": 0.9101712614870509,
+      "macro_recall": 0.9024266964850457,
+      "macro_f1": 0.9058267472493414,
+      "classification_report": {
+        "Fresh": {
+          "precision": 0.8721804511278195,
+          "recall": 0.90625,
+          "f1-score": 0.8888888888888888,
+          "support": 128.0
+        },
+        "Half-Fresh": {
+          "precision": 0.8583333333333333,
+          "recall": 0.865546218487395,
+          "f1-score": 0.8619246861924686,
+          "support": 119.0
+        },
+        "Spoiled": {
+          "precision": 1.0,
+          "recall": 0.9354838709677419,
+          "f1-score": 0.9666666666666667,
+          "support": 93.0
+        },
+        "accuracy": 0.9,
+        "macro avg": {
+          "precision": 0.9101712614870509,
+          "recall": 0.9024266964850457,
+          "f1-score": 0.9058267472493414,
+          "support": 340.0
+        },
+        "weighted avg": {
+          "precision": 0.902296365914787,
+          "recall": 0.9,
+          "f1-score": 0.9007259277490635,
+          "support": 340.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          116,
+          12,
+          0
+        ],
+        [
+          16,
+          103,
+          0
+        ],
+        [
+          1,
+          5,
+          87
+        ]
+      ],
+      "num_errors": 34,
+      "misclassified": [
+        {
+          "test_pos": 5,
+          "filename": "FRESH-748-_JPG.rf.d2e6892ecc92aa5bbfc7bbfab5413da6.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.8950269818305969,
+          "true_prob": 0.10474582761526108
+        },
+        {
+          "test_pos": 32,
+          "filename": "FRESH-813-_JPG.rf.eba88ffeff216c453a1f247145ce82b3.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.7062156796455383,
+          "true_prob": 0.29378101229667664
+        },
+        {
+          "test_pos": 38,
+          "filename": "SPOILED-42-_JPG.rf.182e9aade430879bfaa80cba0bfd8b66.jpg",
+          "true_label": "Spoiled",
+          "pred_label": "Fresh",
+          "confidence": 0.8012972474098206,
+          "true_prob": 0.118475541472435
+        },
+        {
+          "test_pos": 41,
+          "filename": "FRESH-776-_JPG.rf.1b7fe70f20e41696689030afd8fae266.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.790289580821991,
+          "true_prob": 0.20955635607242584
+        },
+        {
+          "test_pos": 45,
+          "filename": "SPOILED-1016-_JPG.rf.bf1ba6d23538f5e76f8b6a596eb86ddd.jpg",
+          "true_label": "Spoiled",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.45799240469932556,
+          "true_prob": 0.2434329241514206
+        },
+        {
+          "test_pos": 48,
+          "filename": "HALF-FRESH-28-_JPG.rf.980fec2133ab90cbca43ca6bc5fac6be.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.6524480581283569,
+          "true_prob": 0.34749001264572144
+        },
+        {
+          "test_pos": 49,
+          "filename": "HALF-FRESH-7-_JPG.rf.05c21aea6d5fbf0e4c40bb1388254530.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.707755446434021,
+          "true_prob": 0.29221493005752563
+        },
+        {
+          "test_pos": 53,
+          "filename": "HALF-FRESH-599-_JPG.rf.229fd6cc119c8861432e2a62f61c7e44.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.5275322794914246,
+          "true_prob": 0.4717956483364105
+        },
+        {
+          "test_pos": 54,
+          "filename": "FRESH-766-_JPG.rf.e95baa188db8dd7cf0d2c3574fdf25f4.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.5460366606712341,
+          "true_prob": 0.453854501247406
+        },
+        {
+          "test_pos": 73,
+          "filename": "FRESH-616-_JPG.rf.3faa9849a3e86a4af4f8f17add5c75b8.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.5280070900917053,
+          "true_prob": 0.4719925820827484
+        },
+        {
+          "test_pos": 80,
+          "filename": "FRESH-619-_JPG.rf.2052c8f6c5cf98b09e42db16b5ebcead.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.6363174915313721,
+          "true_prob": 0.36368247866630554
+        },
+        {
+          "test_pos": 83,
+          "filename": "SPOILED-122-_JPG.rf.0207f2ad2acf8ebf37ef4811ff95e5a9.jpg",
+          "true_label": "Spoiled",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.8256730437278748,
+          "true_prob": 0.15600141882896423
+        },
+        {
+          "test_pos": 85,
+          "filename": "HALF-FRESH-805-_JPG.rf.1e840242efad8e21812c4d4f14a3645f.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.6314736008644104,
+          "true_prob": 0.35112646222114563
+        },
+        {
+          "test_pos": 86,
+          "filename": "HALF-FRESH-770-_JPG.rf.e2f1f01c2c1e9b4d3851908cfca436c1.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.8781747221946716,
+          "true_prob": 0.11772964149713516
+        },
+        {
+          "test_pos": 105,
+          "filename": "HALF-FRESH-309-_JPG.rf.a4f1777dac6fd3c61b63084321a2f561.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.6965368390083313,
+          "true_prob": 0.3034627437591553
+        },
+        {
+          "test_pos": 119,
+          "filename": "HALF-FRESH-696-_JPG.rf.a841e13da92017ced55924a57f0b2653.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.5247933268547058,
+          "true_prob": 0.4752067029476166
+        },
+        {
+          "test_pos": 127,
+          "filename": "HALF-FRESH-113-_JPG.rf.aab8160d416dc4054190219c41dc9dd7.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.523131251335144,
+          "true_prob": 0.4767874777317047
+        },
+        {
+          "test_pos": 128,
+          "filename": "FRESH-293-_JPG.rf.c1ec6e1bf2a45d6667481b913d97f9b3.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.7203287482261658,
+          "true_prob": 0.2794207036495209
+        },
+        {
+          "test_pos": 140,
+          "filename": "HALF-FRESH-525-_JPG.rf.d70a2733aadcc16bb058aee752b1653b.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.8425951600074768,
+          "true_prob": 0.15736760199069977
+        },
+        {
+          "test_pos": 148,
+          "filename": "FRESH-213-_JPG.rf.75df615573bf8d942cae28401cb51a9b.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.5310620069503784,
+          "true_prob": 0.46893641352653503
+        },
+        {
+          "test_pos": 156,
+          "filename": "SPOILED-187-_JPG.rf.101e220a5eba6517da525ee24bf12efd.jpg",
+          "true_label": "Spoiled",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.8043645024299622,
+          "true_prob": 0.1570846140384674
+        },
+        {
+          "test_pos": 164,
+          "filename": "SPOILED-125-_JPG.rf.a23fdd1ec751808f85d04c951de02e91.jpg",
+          "true_label": "Spoiled",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.8293266892433167,
+          "true_prob": 0.11604326963424683
+        },
+        {
+          "test_pos": 172,
+          "filename": "HALF-FRESH-907-_JPG.rf.b60320edb3cd44eff763f79faaf48d3d.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.7809906601905823,
+          "true_prob": 0.21875682473182678
+        },
+        {
+          "test_pos": 188,
+          "filename": "HALF-FRESH-34-_JPG.rf.9c4d8cf04924cb621f2b4fe325406926.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.8915853500366211,
+          "true_prob": 0.10841362923383713
+        },
+        {
+          "test_pos": 225,
+          "filename": "HALF-FRESH-269-_JPG.rf.f3954be8bd9c9b7d8927f417c3f983a5.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.6551879048347473,
+          "true_prob": 0.3448079824447632
+        },
+        {
+          "test_pos": 226,
+          "filename": "SPOILED-294-_JPG.rf.a13afa70ef75c1a57407443ae51dcc96.jpg",
+          "true_label": "Spoiled",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.8836084008216858,
+          "true_prob": 0.036921605467796326
+        },
+        {
+          "test_pos": 228,
+          "filename": "FRESH-682-_JPG.rf.b2457fe3fa469b2c187850a79621d40e.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.7875058054924011,
+          "true_prob": 0.21240420639514923
+        },
+        {
+          "test_pos": 265,
+          "filename": "HALF-FRESH-699-_JPG.rf.d4bf6d2419cf8d355dd26c1b18ef81d6.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.7761790156364441,
+          "true_prob": 0.2238209992647171
+        },
+        {
+          "test_pos": 278,
+          "filename": "HALF-FRESH-140-_JPG.rf.264523d44f9614cb25da0113cae12279.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.7181606888771057,
+          "true_prob": 0.28108474612236023
+        },
+        {
+          "test_pos": 309,
+          "filename": "HALF-FRESH-795-_JPG.rf.ac89fcf432c52c3d8f32db30a22d882e.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.7511155605316162,
+          "true_prob": 0.24487008154392242
+        },
+        {
+          "test_pos": 310,
+          "filename": "FRESH-733-_JPG.rf.e93cc00e9cfd39bb6bb1d58a8b42c643.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.7801441550254822,
+          "true_prob": 0.21984915435314178
+        },
+        {
+          "test_pos": 315,
+          "filename": "FRESH-346-_JPG.rf.507fae52e3a379a04ffcf7cb74391507.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.5327324867248535,
+          "true_prob": 0.46723613142967224
+        },
+        {
+          "test_pos": 322,
+          "filename": "FRESH-799-_JPG.rf.b7dfaa4286a141a348d0b1830521f144.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.5248775482177734,
+          "true_prob": 0.4751048684120178
+        },
+        {
+          "test_pos": 328,
+          "filename": "HALF-FRESH-768-_JPG.rf.6ea1e5dd03f4b169d6057d60a1b2b8b7.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.9144372940063477,
+          "true_prob": 0.08285892754793167
+        }
+      ],
+      "total_params": 110147,
+      "trainable_params": 110147,
+      "training_time_sec": 342.90762990000076,
+      "latency_ms": 25.838237999705598,
+      "best_val_acc": 0.9176470637321472,
+      "history": {
+        "accuracy": [
+          0.3707440197467804,
+          0.44955864548683167,
+          0.5844892859458923,
+          0.6651954650878906,
+          0.7087011337280273,
+          0.744640588760376,
+          0.757250964641571,
+          0.7559899091720581,
+          0.7578814625740051,
+          0.7622950673103333,
+          0.7837326526641846,
+          0.7856242060661316,
+          0.8102144002914429,
+          0.8221942186355591,
+          0.8543505668640137,
+          0.8486759066581726,
+          0.878940761089325,
+          0.8802017569541931,
+          0.8896595239639282,
+          0.8978562355041504
+        ],
+        "loss": [
+          1.096334457397461,
+          1.0127207040786743,
+          0.8114093542098999,
+          0.6926979422569275,
+          0.622445821762085,
+          0.5791290998458862,
+          0.5426514744758606,
+          0.5342463850975037,
+          0.5333771705627441,
+          0.5091238021850586,
+          0.4916188716888428,
+          0.4762895405292511,
+          0.4426942467689514,
+          0.42127564549446106,
+          0.3570895791053772,
+          0.33870789408683777,
+          0.2927476465702057,
+          0.2824665606021881,
+          0.2574778199195862,
+          0.2459016740322113
+        ],
+        "val_accuracy": [
+          0.3764705955982208,
+          0.6617646813392639,
+          0.6558823585510254,
+          0.550000011920929,
+          0.6235294342041016,
+          0.7029411792755127,
+          0.7647058963775635,
+          0.6852940917015076,
+          0.6617646813392639,
+          0.7470588088035583,
+          0.7088235020637512,
+          0.779411792755127,
+          0.7647058963775635,
+          0.8264706134796143,
+          0.8441176414489746,
+          0.8735294342041016,
+          0.8823529481887817,
+          0.8970588445663452,
+          0.9147058725357056,
+          0.9176470637321472
+        ],
+        "val_loss": [
+          1.0865986347198486,
+          0.8800334930419922,
+          0.7399574518203735,
+          0.8705653548240662,
+          0.737383246421814,
+          0.6152361035346985,
+          0.5297978520393372,
+          0.6285751461982727,
+          0.6594939827919006,
+          0.5324105620384216,
+          0.5801970362663269,
+          0.4597204327583313,
+          0.4897826313972473,
+          0.4072588384151459,
+          0.34148746728897095,
+          0.3023394048213959,
+          0.27546626329421997,
+          0.25780045986175537,
+          0.2399226427078247,
+          0.23854729533195496
+        ]
+      }
+    },
+    "Custom CNN + Aug & Dropout": {
+      "test_accuracy": 0.8794117647058823,
+      "macro_precision": 0.8891732283464567,
+      "macro_recall": 0.8892900910364147,
+      "macro_f1": 0.8892225230398995,
+      "classification_report": {
+        "Fresh": {
+          "precision": 0.84251968503937,
+          "recall": 0.8359375,
+          "f1-score": 0.8392156862745098,
+          "support": 128.0
+        },
+        "Half-Fresh": {
+          "precision": 0.825,
+          "recall": 0.8319327731092437,
+          "f1-score": 0.8284518828451883,
+          "support": 119.0
+        },
+        "Spoiled": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 93.0
+        },
+        "accuracy": 0.8794117647058823,
+        "macro avg": {
+          "precision": 0.8891732283464567,
+          "recall": 0.8892900910364147,
+          "f1-score": 0.8892225230398995,
+          "support": 340.0
+        },
+        "weighted avg": {
+          "precision": 0.8794632931912922,
+          "recall": 0.8794117647058823,
+          "f1-score": 0.8794275938285725,
+          "support": 340.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          107,
+          21,
+          0
+        ],
+        [
+          20,
+          99,
+          0
+        ],
+        [
+          0,
+          0,
+          93
+        ]
+      ],
+      "num_errors": 41,
+      "misclassified": [
+        {
+          "test_pos": 5,
+          "filename": "FRESH-748-_JPG.rf.d2e6892ecc92aa5bbfc7bbfab5413da6.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.9692632555961609,
+          "true_prob": 0.029471443966031075
+        },
+        {
+          "test_pos": 9,
+          "filename": "FRESH-725-_JPG.rf.80eb0dcf93bd3bd80475c05db1afbe73.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.8610510230064392,
+          "true_prob": 0.13884301483631134
+        },
+        {
+          "test_pos": 11,
+          "filename": "FRESH-873-_JPG.rf.e4a6de20d49b0a02fd88a885531bf5bb.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.7984589338302612,
+          "true_prob": 0.201466366648674
+        },
+        {
+          "test_pos": 14,
+          "filename": "HALF-FRESH-537-_JPG.rf.b4040fa30d8881eb1289b603019aebc0.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.5769494771957397,
+          "true_prob": 0.4230140447616577
+        },
+        {
+          "test_pos": 24,
+          "filename": "FRESH-911-_JPG.rf.efd5a110a93c3aaf4e3bb9c915dffd01.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.6492855548858643,
+          "true_prob": 0.35061994194984436
+        },
+        {
+          "test_pos": 32,
+          "filename": "FRESH-813-_JPG.rf.eba88ffeff216c453a1f247145ce82b3.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.9331260323524475,
+          "true_prob": 0.06678258627653122
+        },
+        {
+          "test_pos": 35,
+          "filename": "FRESH-924-_JPG.rf.35fc35cafa71d584686eb015a979b0f7.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.5190204977989197,
+          "true_prob": 0.48097869753837585
+        },
+        {
+          "test_pos": 41,
+          "filename": "FRESH-776-_JPG.rf.1b7fe70f20e41696689030afd8fae266.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.7999758124351501,
+          "true_prob": 0.19941659271717072
+        },
+        {
+          "test_pos": 48,
+          "filename": "HALF-FRESH-28-_JPG.rf.980fec2133ab90cbca43ca6bc5fac6be.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.8223819136619568,
+          "true_prob": 0.1776113063097
+        },
+        {
+          "test_pos": 49,
+          "filename": "HALF-FRESH-7-_JPG.rf.05c21aea6d5fbf0e4c40bb1388254530.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.7739793658256531,
+          "true_prob": 0.2259962111711502
+        },
+        {
+          "test_pos": 54,
+          "filename": "FRESH-766-_JPG.rf.e95baa188db8dd7cf0d2c3574fdf25f4.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.6723793148994446,
+          "true_prob": 0.32757651805877686
+        },
+        {
+          "test_pos": 73,
+          "filename": "FRESH-616-_JPG.rf.3faa9849a3e86a4af4f8f17add5c75b8.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.5891977548599243,
+          "true_prob": 0.41076770424842834
+        },
+        {
+          "test_pos": 86,
+          "filename": "HALF-FRESH-770-_JPG.rf.e2f1f01c2c1e9b4d3851908cfca436c1.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.8020453453063965,
+          "true_prob": 0.19584062695503235
+        },
+        {
+          "test_pos": 119,
+          "filename": "HALF-FRESH-696-_JPG.rf.a841e13da92017ced55924a57f0b2653.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.8541515469551086,
+          "true_prob": 0.145847886800766
+        },
+        {
+          "test_pos": 120,
+          "filename": "FRESH-529-_JPG.rf.0dafe6845ba2fc30cd5744abda49ff79.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.7013120651245117,
+          "true_prob": 0.2760753631591797
+        },
+        {
+          "test_pos": 128,
+          "filename": "FRESH-293-_JPG.rf.c1ec6e1bf2a45d6667481b913d97f9b3.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.5874824523925781,
+          "true_prob": 0.4067201614379883
+        },
+        {
+          "test_pos": 140,
+          "filename": "HALF-FRESH-525-_JPG.rf.d70a2733aadcc16bb058aee752b1653b.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.6009844541549683,
+          "true_prob": 0.3988991379737854
+        },
+        {
+          "test_pos": 162,
+          "filename": "HALF-FRESH-184-_JPG.rf.ed4e1e59506f5a172683240430c52546.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.7170455455780029,
+          "true_prob": 0.2829520106315613
+        },
+        {
+          "test_pos": 188,
+          "filename": "HALF-FRESH-34-_JPG.rf.9c4d8cf04924cb621f2b4fe325406926.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.6813953518867493,
+          "true_prob": 0.318415105342865
+        },
+        {
+          "test_pos": 204,
+          "filename": "FRESH-744-_JPG.rf.1ea1c5569a1cf1a99a76cad478e4513a.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.8246617913246155,
+          "true_prob": 0.17521274089813232
+        },
+        {
+          "test_pos": 219,
+          "filename": "FRESH-769-_JPG.rf.f781eecaebeba538ceb59826327e76fa.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.7399842739105225,
+          "true_prob": 0.2599352300167084
+        },
+        {
+          "test_pos": 225,
+          "filename": "HALF-FRESH-269-_JPG.rf.f3954be8bd9c9b7d8927f417c3f983a5.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.59340500831604,
+          "true_prob": 0.4055030941963196
+        },
+        {
+          "test_pos": 228,
+          "filename": "FRESH-682-_JPG.rf.b2457fe3fa469b2c187850a79621d40e.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.9506945013999939,
+          "true_prob": 0.04555993154644966
+        },
+        {
+          "test_pos": 230,
+          "filename": "HALF-FRESH-772-_JPG.rf.16240003fe6ae0d3d0e6d4da8627a192.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.5384324789047241,
+          "true_prob": 0.4614725708961487
+        },
+        {
+          "test_pos": 242,
+          "filename": "HALF-FRESH-263-_JPG.rf.616bad3e283063efbf373e8d688623b5.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.7514243125915527,
+          "true_prob": 0.24847038090229034
+        },
+        {
+          "test_pos": 243,
+          "filename": "FRESH-771-_JPG.rf.a79f3c2c9df6b6b887acd20af8a62bbc.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.8338671326637268,
+          "true_prob": 0.16612917184829712
+        },
+        {
+          "test_pos": 253,
+          "filename": "HALF-FRESH-171-_JPG.rf.5c0296dd0b2daf3c8db0350445f23b51.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.5833299160003662,
+          "true_prob": 0.41661375761032104
+        },
+        {
+          "test_pos": 255,
+          "filename": "HALF-FRESH-267-_JPG.rf.94212a74c6aa9eb857269ab2db4dcaef.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.7035084366798401,
+          "true_prob": 0.29544469714164734
+        },
+        {
+          "test_pos": 258,
+          "filename": "HALF-FRESH-535-_JPG.rf.54848b4bdcf42746bfd5c5362cb0f208.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.5935169458389282,
+          "true_prob": 0.40647947788238525
+        },
+        {
+          "test_pos": 265,
+          "filename": "HALF-FRESH-699-_JPG.rf.d4bf6d2419cf8d355dd26c1b18ef81d6.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.8115584850311279,
+          "true_prob": 0.18844029307365417
+        },
+        {
+          "test_pos": 303,
+          "filename": "FRESH-777-_JPG.rf.2f96886c41cb32c2bd08d0dd26e6baa6.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.9120939373970032,
+          "true_prob": 0.08780661225318909
+        },
+        {
+          "test_pos": 306,
+          "filename": "HALF-FRESH-617-_JPG.rf.4c5f0c2feb6d9f41ce92e7d2a7b5f3ed.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.5979713201522827,
+          "true_prob": 0.4020073413848877
+        },
+        {
+          "test_pos": 307,
+          "filename": "HALF-FRESH-70-_JPG.rf.6181824be8ba849ef24c0e285ce28e70.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.7538515329360962,
+          "true_prob": 0.24614755809307098
+        },
+        {
+          "test_pos": 309,
+          "filename": "HALF-FRESH-795-_JPG.rf.ac89fcf432c52c3d8f32db30a22d882e.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.6037366390228271,
+          "true_prob": 0.3957570791244507
+        },
+        {
+          "test_pos": 310,
+          "filename": "FRESH-733-_JPG.rf.e93cc00e9cfd39bb6bb1d58a8b42c643.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.9350957274436951,
+          "true_prob": 0.0646195113658905
+        },
+        {
+          "test_pos": 313,
+          "filename": "HALF-FRESH-69-_JPG.rf.2f7b977f60fab997600484765a113b44.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.7638307809829712,
+          "true_prob": 0.2361670881509781
+        },
+        {
+          "test_pos": 315,
+          "filename": "FRESH-346-_JPG.rf.507fae52e3a379a04ffcf7cb74391507.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.5459310412406921,
+          "true_prob": 0.4538706839084625
+        },
+        {
+          "test_pos": 316,
+          "filename": "FRESH-774-_JPG.rf.be7d8b87c7949d17993231c1c1a58c5a.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.9172064661979675,
+          "true_prob": 0.08279040455818176
+        },
+        {
+          "test_pos": 322,
+          "filename": "FRESH-799-_JPG.rf.b7dfaa4286a141a348d0b1830521f144.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.5726907253265381,
+          "true_prob": 0.4267764985561371
+        },
+        {
+          "test_pos": 325,
+          "filename": "FRESH-684-_JPG.rf.2b27969d267d860e9a0fb4702f98ff1e.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.6480602622032166,
+          "true_prob": 0.3519364595413208
+        },
+        {
+          "test_pos": 328,
+          "filename": "HALF-FRESH-768-_JPG.rf.6ea1e5dd03f4b169d6057d60a1b2b8b7.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.800196647644043,
+          "true_prob": 0.19798535108566284
+        }
+      ],
+      "total_params": 110819,
+      "trainable_params": 110371,
+      "training_time_sec": 627.1495883000025,
+      "latency_ms": 24.24936399969738,
+      "best_val_acc": 0.908823549747467,
+      "history": {
+        "accuracy": [
+          0.6954602599143982,
+          0.7742748856544495,
+          0.7963430285453796,
+          0.8240857720375061,
+          0.8234552145004272,
+          0.8430012464523315,
+          0.8518285155296326,
+          0.8568726181983948,
+          0.8606557250022888,
+          0.8606557250022888,
+          0.8751576542854309,
+          0.8839848637580872,
+          0.8890290260314941,
+          0.8965951800346375,
+          0.9022698402404785,
+          0.9022698402404785,
+          0.9066835045814514,
+          0.9060529470443726,
+          0.9022698402404785,
+          0.9129886627197266
+        ],
+        "loss": [
+          0.686750590801239,
+          0.4889845848083496,
+          0.42270147800445557,
+          0.39103931188583374,
+          0.38296324014663696,
+          0.3527241051197052,
+          0.33117982745170593,
+          0.3390265107154846,
+          0.31123191118240356,
+          0.3070604205131531,
+          0.29943329095840454,
+          0.2721044719219208,
+          0.2649374008178711,
+          0.24187466502189636,
+          0.22623573243618011,
+          0.23841513693332672,
+          0.20780785381793976,
+          0.22369208931922913,
+          0.22125430405139923,
+          0.2158847153186798
+        ],
+        "val_accuracy": [
+          0.34705883264541626,
+          0.34705883264541626,
+          0.34705883264541626,
+          0.34705883264541626,
+          0.34705883264541626,
+          0.34705883264541626,
+          0.4264705777168274,
+          0.7764706015586853,
+          0.6499999761581421,
+          0.7647058963775635,
+          0.7264705896377563,
+          0.8794117569923401,
+          0.5882353186607361,
+          0.6882352828979492,
+          0.3794117569923401,
+          0.699999988079071,
+          0.908823549747467,
+          0.729411780834198,
+          0.6705882549285889,
+          0.6264705657958984
+        ],
+        "val_loss": [
+          1.1708179712295532,
+          1.8480937480926514,
+          3.894541025161743,
+          4.165431499481201,
+          5.055812358856201,
+          4.359096527099609,
+          2.5237855911254883,
+          0.46343958377838135,
+          0.8050243854522705,
+          0.5388724207878113,
+          0.5980950593948364,
+          0.23858268558979034,
+          1.610439658164978,
+          1.07368803024292,
+          4.887082576751709,
+          1.1454153060913086,
+          0.254982590675354,
+          0.6290931701660156,
+          2.0759074687957764,
+          2.538180351257324
+        ]
+      }
+    },
+    "MobileNetV2 (TL)": {
+      "test_accuracy": 0.9823529411764705,
+      "macro_precision": 0.9837841386554622,
+      "macro_recall": 0.9837841386554622,
+      "macro_f1": 0.9837841386554622,
+      "classification_report": {
+        "Fresh": {
+          "precision": 0.9765625,
+          "recall": 0.9765625,
+          "f1-score": 0.9765625,
+          "support": 128.0
+        },
+        "Half-Fresh": {
+          "precision": 0.9747899159663865,
+          "recall": 0.9747899159663865,
+          "f1-score": 0.9747899159663865,
+          "support": 119.0
+        },
+        "Spoiled": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 93.0
+        },
+        "accuracy": 0.9823529411764705,
+        "macro avg": {
+          "precision": 0.9837841386554622,
+          "recall": 0.9837841386554622,
+          "f1-score": 0.9837841386554622,
+          "support": 340.0
+        },
+        "weighted avg": {
+          "precision": 0.9823529411764705,
+          "recall": 0.9823529411764705,
+          "f1-score": 0.9823529411764705,
+          "support": 340.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          125,
+          3,
+          0
+        ],
+        [
+          3,
+          116,
+          0
+        ],
+        [
+          0,
+          0,
+          93
+        ]
+      ],
+      "num_errors": 6,
+      "misclassified": [
+        {
+          "test_pos": 24,
+          "filename": "FRESH-911-_JPG.rf.efd5a110a93c3aaf4e3bb9c915dffd01.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.7142807841300964,
+          "true_prob": 0.2856065630912781
+        },
+        {
+          "test_pos": 63,
+          "filename": "HALF-FRESH-683-_JPG.rf.3106a0f9d1fd7f47a8448c968b2221f3.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.5526559948921204,
+          "true_prob": 0.4471445083618164
+        },
+        {
+          "test_pos": 73,
+          "filename": "FRESH-616-_JPG.rf.3faa9849a3e86a4af4f8f17add5c75b8.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.9957988858222961,
+          "true_prob": 0.004200397524982691
+        },
+        {
+          "test_pos": 258,
+          "filename": "HALF-FRESH-535-_JPG.rf.54848b4bdcf42746bfd5c5362cb0f208.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.7872704863548279,
+          "true_prob": 0.2127159684896469
+        },
+        {
+          "test_pos": 264,
+          "filename": "FRESH-809-_JPG.rf.abab5b0509c5b4c0a650c19713785e46.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.5553974509239197,
+          "true_prob": 0.44457778334617615
+        },
+        {
+          "test_pos": 278,
+          "filename": "HALF-FRESH-140-_JPG.rf.264523d44f9614cb25da0113cae12279.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.9532396197319031,
+          "true_prob": 0.046714089810848236
+        }
+      ],
+      "total_params": 2620227,
+      "trainable_params": 361731,
+      "training_time_sec": 52.79528390002088,
+      "latency_ms": 246.51391199964564,
+      "best_val_acc": 0.9941176176071167,
+      "history": {
+        "accuracy": [
+          0.8284993767738342,
+          0.9583858847618103,
+          0.9829760193824768,
+          0.9955863952636719,
+          0.99684739112854,
+          0.996216893196106,
+          0.996216893196106,
+          0.998108446598053,
+          0.998108446598053,
+          0.9974779486656189,
+          0.9993695020675659,
+          1.0,
+          1.0,
+          0.9993695020675659,
+          1.0,
+          1.0,
+          0.9987389445304871,
+          0.998108446598053,
+          0.99684739112854,
+          0.9867591261863708
+        ],
+        "loss": [
+          0.4157710671424866,
+          0.10763715952634811,
+          0.049272336065769196,
+          0.024336466565728188,
+          0.018160676583647728,
+          0.01363343559205532,
+          0.010385514236986637,
+          0.007447644602507353,
+          0.007406339980661869,
+          0.010487569496035576,
+          0.0053639221005141735,
+          0.0018889913335442543,
+          0.0020502882543951273,
+          0.0021397608797997236,
+          0.0027661891654133797,
+          0.0018261604709550738,
+          0.002422674559056759,
+          0.00489128427579999,
+          0.009940735064446926,
+          0.03129138797521591
+        ],
+        "val_accuracy": [
+          0.908823549747467,
+          0.9441176652908325,
+          0.9852941036224365,
+          0.9735293984413147,
+          0.9852941036224365,
+          0.9823529124259949,
+          0.9852941036224365,
+          0.9852941036224365,
+          0.9735293984413147,
+          0.979411780834198,
+          0.9911764860153198,
+          0.9911764860153198,
+          0.9941176176071167,
+          0.9735293984413147,
+          0.9852941036224365,
+          0.9882352948188782,
+          0.9852941036224365,
+          0.9676470756530762,
+          0.9823529124259949,
+          0.9529411792755127
+        ],
+        "val_loss": [
+          0.20559626817703247,
+          0.13795045018196106,
+          0.058308765292167664,
+          0.053226567804813385,
+          0.03785824775695801,
+          0.056005947291851044,
+          0.05262212082743645,
+          0.06254027783870697,
+          0.07738114893436432,
+          0.056371841579675674,
+          0.03774689882993698,
+          0.03202417492866516,
+          0.03141200542449951,
+          0.09659314900636673,
+          0.05339457467198372,
+          0.03408520668745041,
+          0.04471511393785477,
+          0.08716309815645218,
+          0.09116203337907791,
+          0.15943561494350433
+        ]
+      }
+    },
+    "EfficientNetB0 (TL)": {
+      "test_accuracy": 0.9911764705882353,
+      "macro_precision": 0.991819772528434,
+      "macro_recall": 0.9919905462184874,
+      "macro_f1": 0.991894330954139,
+      "classification_report": {
+        "Fresh": {
+          "precision": 0.9921259842519685,
+          "recall": 0.984375,
+          "f1-score": 0.9882352941176471,
+          "support": 128.0
+        },
+        "Half-Fresh": {
+          "precision": 0.9833333333333333,
+          "recall": 0.9915966386554622,
+          "f1-score": 0.9874476987447699,
+          "support": 119.0
+        },
+        "Spoiled": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 93.0
+        },
+        "accuracy": 0.9911764705882353,
+        "macro avg": {
+          "precision": 0.991819772528434,
+          "recall": 0.9919905462184874,
+          "f1-score": 0.991894330954139,
+          "support": 340.0
+        },
+        "weighted avg": {
+          "precision": 0.9912023313262313,
+          "recall": 0.9911764705882353,
+          "f1-score": 0.9911776288167249,
+          "support": 340.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          126,
+          2,
+          0
+        ],
+        [
+          1,
+          118,
+          0
+        ],
+        [
+          0,
+          0,
+          93
+        ]
+      ],
+      "num_errors": 3,
+      "misclassified": [
+        {
+          "test_pos": 73,
+          "filename": "FRESH-616-_JPG.rf.3faa9849a3e86a4af4f8f17add5c75b8.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.9941897392272949,
+          "true_prob": 0.00580955296754837
+        },
+        {
+          "test_pos": 264,
+          "filename": "FRESH-809-_JPG.rf.abab5b0509c5b4c0a650c19713785e46.jpg",
+          "true_label": "Fresh",
+          "pred_label": "Half-Fresh",
+          "confidence": 0.6822867393493652,
+          "true_prob": 0.3175588548183441
+        },
+        {
+          "test_pos": 275,
+          "filename": "HALF-FRESH-985-_JPG.rf.18aa22931ca4438ebae9a0c56cf7d871.jpg",
+          "true_label": "Half-Fresh",
+          "pred_label": "Fresh",
+          "confidence": 0.6550318002700806,
+          "true_prob": 0.3430938720703125
+        }
+      ],
+      "total_params": 4411814,
+      "trainable_params": 361731,
+      "training_time_sec": 90.4298769000161,
+      "latency_ms": 408.19376999977976,
+      "best_val_acc": 0.9941176176071167,
+      "history": {
+        "accuracy": [
+          0.8625472784042358,
+          0.9854981303215027,
+          0.9924337863922119,
+          0.99684739112854,
+          0.998108446598053,
+          0.9974779486656189,
+          0.9955863952636719,
+          1.0,
+          0.9993695020675659,
+          0.99684739112854,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.9993695020675659,
+          0.9987389445304871,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "loss": [
+          0.34169113636016846,
+          0.05975038558244705,
+          0.02820943295955658,
+          0.015070106834173203,
+          0.01104157604277134,
+          0.008342672139406204,
+          0.010878773406147957,
+          0.006376477424055338,
+          0.0048040589317679405,
+          0.0060745603404939175,
+          0.00292776501737535,
+          0.002327173249796033,
+          0.003008531639352441,
+          0.00147176010068506,
+          0.0009827427566051483,
+          0.0014987094327807426,
+          0.001732375705614686,
+          0.001161451917141676,
+          0.0006475185509771109,
+          0.0018935974221676588
+        ],
+        "val_accuracy": [
+          0.9617646932601929,
+          0.979411780834198,
+          0.9852941036224365,
+          0.9911764860153198,
+          0.9852941036224365,
+          0.979411780834198,
+          0.9911764860153198,
+          0.9941176176071167,
+          0.9852941036224365,
+          0.9911764860153198,
+          0.9911764860153198,
+          0.9941176176071167,
+          0.9911764860153198,
+          0.9882352948188782,
+          0.9882352948188782,
+          0.9941176176071167,
+          0.9941176176071167,
+          0.9941176176071167,
+          0.9911764860153198,
+          0.9941176176071167
+        ],
+        "val_loss": [
+          0.24116972088813782,
+          0.10833795368671417,
+          0.0539175309240818,
+          0.04105766490101814,
+          0.05178062245249748,
+          0.06690289080142975,
+          0.02738225646317005,
+          0.028254767879843712,
+          0.0436968170106411,
+          0.05295754596590996,
+          0.03891195356845856,
+          0.024267200380563736,
+          0.04050580784678459,
+          0.07603494077920914,
+          0.059121955186128616,
+          0.036830950528383255,
+          0.039816487580537796,
+          0.03956696391105652,
+          0.05047916620969772,
+          0.05851978808641434
+        ]
+      }
+    }
+  }
+}
