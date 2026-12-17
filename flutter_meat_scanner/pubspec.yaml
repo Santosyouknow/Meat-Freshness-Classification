@@ -1,0 +1,28 @@
+name: fresh_meat_scanner
+description: "Fresh Meat Scanner — Offline AI Meat Freshness Classifier (MobileNetV2 TFLite + Spatial CAM)."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  flutter_litert: ^1.0.0
+  image_picker: ^1.1.2
+  image: ^4.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/models/meat_freshness_mobilenetv2.tflite
+    - assets/samples/sample_fresh.jpg
+    - assets/samples/sample_half_fresh.jpg
+    - assets/samples/sample_spoiled.jpg
