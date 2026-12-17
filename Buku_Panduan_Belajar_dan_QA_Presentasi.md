@@ -1,6 +1,8 @@
 # BUKU PANDUAN BELAJAR & TANYA JAWAB PRESENTASI DOSEN
-**Topik:** Klasifikasi Kesegaran Daging Berbasis Custom CNN, MobileNetV2, EfficientNetB0 & Grad-CAM XAI  
-**Tim:** Pinaringan Iman Santoso (1203230037), Gabriel Chrisoberryl G. K. (1203230041), Rizkia Putra Raditya (1203230083), Jonathan Ferdinand Mayon (1203230087), Eldhien Anggi D. Rambe (1203230109)
+**Topik:** Klasifikasi Kesegaran Daging Berbasis Custom CNN, MobileNetV2, EfficientNetB0 & Grad-CAM XAI (+ Aplikasi Android APK Offline)  
+**Tim:** Pinaringan Iman Santoso (1203230037), Gabriel Chrisoberryl G. K. (1203230041), Rizkia Putra Raditya (1203230083), Jonathan Ferdinand Mayon (1203230087), Eldhien Anggi D. Rambe (1203230109)  
+**Repositori GitHub:** https://github.com/Santosyouknow/Meat-Freshness-Classification  
+**Download Android APK (30 MB Offline):** https://github.com/Santosyouknow/Meat-Freshness-Classification/raw/main/FreshMeatScanner.apk
 
 ## 1. Angka Kunci Eksperimen (Seed = 42, Split 70/15/15, Test = 340 Citra)
 | Model | Test Acc | Macro F1 | Spoiled Recall | Params | Train Time | CPU Latency |
@@ -10,7 +12,23 @@
 | MobileNetV2 (TL) | 98,24% | 98,38% | **100,00% (93/93)** | 2.620.227 | **52,8 s** | 246,5 ms |
 | **EfficientNetB0 (TL)** | **99,12%** | **99,19%** | **100,00% (93/93)** | 4.411.814 | 90,4 s | 408,2 ms |
 
-## 2. Ringkasan 20 Pertanyaan & Jawaban Presentasi
+> **Deployment Android Offline:** `FreshMeatScanner.apk` (`30,0 MB`, `arm64-v8a`, Flutter + `flutter_litert`) memuat `meat_freshness_mobilenetv2.tflite` (FP16 dual-output, `4,95 MB`) dengan latensi inferensi **8–16 ms** via XNNPACK dan berjalan **100% offline** tanpa server/internet.
+
+## 2. Urutan Live Demo di VS Code & HP Android
+### A. Demo VS Code (Laptop)
+1. Buka 4 file inti di VS Code: `presentasi_vscode_demo.py`, `ieee_cnn_experiment.py`, `export_tflite_model.py`, `flutter_meat_scanner/lib/meat_classifier.dart`.
+2. Jalankan di Terminal VS Code:
+   ```bash
+   python presentasi_vscode_demo.py
+   ```
+3. Tunjukkan ringkasan dataset 70/15/15, tabel 4 model IEEE, hasil inferensi TFLite (8–16 ms), lalu buka `presentasi_demo_output.png` di tab VS Code.
+
+### B. Demo Aplikasi Android 100% Offline (`FreshMeatScanner.apk`)
+1. Buka **Fresh Meat Scanner** di HP Android (berjalan offline penuh tanpa server laptop).
+2. Tekan **Scan Meat Freshness** -> pilih **Kamera HP**, **Galeri HP**, atau 3 sampel cepat (`Fresh`, `Half-Fresh`, `Spoiled`).
+3. Di layar hasil, tunjukkan prediksi kelas, confidence bar, rekomendasi keamanan pangan, dan geser **slider CAM XAI (0%–85%)**.
+
+## 3. Ringkasan 25 Pertanyaan & Jawaban Presentasi Dosen
 ### Q1. Kenapa pembagian datanya 70/15/15 dan bukan 80/20 biasa?
 - **Jawaban Inti:** Karena dalam standar evaluasi ilmiah IEEE, kita wajib memisahkan Validation Set (15%, 340 citra) untuk pemilihan model/checkpoint terbaik (best val_loss) dari Held-Out Test Set (15%, 340 citra) yang benar-benar tidak pernah disentuh selama pelatihan agar evaluasi akhir 100% objektif.
 - **Poin Penguat:** Jika hanya memakai 80/20 tanpa test set terpisah, pemilihan epoch terbaik pada validation set berisiko membuat skor terlalu optimistis (validation overfitting).
@@ -41,7 +59,7 @@
 
 ### Q8. EfficientNetB0 akurasinya 99,12% sedangkan MobileNetV2 98,24%. Jadi mana yang lebih baik dipakai di aplikasi mobile?
 - **Jawaban Inti:** Tergantung prioritas deployment (Accuracy vs Efficiency Trade-off). Jika prioritasnya akurasi maksimal di server/cloud, EfficientNetB0 unggul (+0,88%, hanya 3 salah dari 340 citra). Namun untuk perangkat mobile/edge dengan keterbatasan CPU dan baterai, MobileNetV2 lebih ideal karena 40,6% lebih ringan (2,62M vs 4,41M parameter) dan 39,6% lebih cepat (246,5 ms vs 408,2 ms) sembari tetap menjaga 100% Spoiled Recall.
-- **Poin Penguat:** Di aplikasi mobile kami, pengguna/penguji bahkan bisa mengganti (switch) kedua model secara langsung!
+- **Poin Penguat:** Di aplikasi Android offline kami (FreshMeatScanner.apk), kami menanamkan MobileNetV2 TFLite FP16 (4,95 MB) agar responsif dan hemat baterai; sementara di Web PWA (mobile_app/app.py), penguji tetap bisa membandingkan MobileNetV2 vs EfficientNetB0 secara langsung.
 
 ### Q9. Kenapa kalian tidak melakukan Fine-Tuning (unfreeze sebagian layer backbone)?
 - **Jawaban Inti:** Dengan frozen backbone saja, MobileNetV2 dan EfficientNetB0 sudah mencapai 98,24%–99,12% pada 340 citra uji dengan konvergensi stabil dalam 5 epoch. Membuka seluruh/sebagian layer (fine-tuning) pada dataset 1.586 citra berisiko menimbulkan overfitting bila learning rate tidak sangat kecil. Kami mencantumkan selective fine-tuning (10^-5) sebagai saran penelitian lanjutan di Section V.
@@ -72,16 +90,16 @@
 - **Poin Penguat:** Di aplikasi mobile, pengguna bisa menggeser slider opacity 0%–85% untuk membandingkan foto asli dan area atensi Grad-CAM.
 
 ### Q16. Bagaimana arsitektur aplikasi mobile yang kalian buat?
-- **Jawaban Inti:** Kami membangun aplikasi Mobile-First Progressive Web App (PWA) berbasis HTML5/CSS3/JavaScript yang terhubung ke backend inferensi Flask + TensorFlow (REST API /api/predict). Aplikasi mendukung kamera langsung (WebRTC & native camera capture), unggah dari galeri HP, pemilih model MobileNetV2/EfficientNetB0, slider Grad-CAM real-time, dan riwayat scan.
-- **Poin Penguat:** Keunggulan PWA: bisa langsung dibuka di Android maupun iOS tanpa install APK dan bisa di-'Add to Home Screen' seperti aplikasi native.
+- **Jawaban Inti:** Kami membangun aplikasi Android native siap instal (FreshMeatScanner.apk, 30,0 MB) berbasis Flutter + runtime TensorFlow Lite (flutter_litert) yang berjalan 100% offline langsung di HP tanpa internet/server. Di dalamnya tertanam model MobileNetV2 FP16 dual-output (4,95 MB) untuk prediksi 3 kelas sekaligus peta atensi CAM real-time, mendukung kamera HP, galeri, 3 sampel cepat bawaan, slider transparansi heatmap, dan riwayat scan.
+- **Poin Penguat:** Selain APK Android native, kami juga menyediakan versi Web PWA (Flask + HTML5 di folder mobile_app/) sebagai alternatif pengujian cepat lewat browser laptop/iOS yang mendukung switch langsung antara MobileNetV2 dan EfficientNetB0.
 
 ### Q17. Apakah aplikasi ini bisa langsung dipakai di pasar tradisional dengan pencahayaan redup atau jenis daging lain?
 - **Jawaban Inti:** Belum langsung tanpa kalibrasi ulang, dan kami menuliskannya secara jujur sebagai keterbatasan di Section V Paper. Dataset publik saat ini didominasi potongan daging pada nampan dengan pencahayaan ritel yang cukup seragam. Untuk pasar tradisional, diperlukan pengumpulan data lapangan multi-spesies (sapi, ayam, kambing), augmentasi pencahayaan ekstrem, dan validasi silang dengan uji kimia TVB-N.
 - **Poin Penguat:** Kejujuran ilmiah soal keterbatasan (limitations) justru bernilai tinggi di mata dosen penguji!
 
-### Q18. Bagaimana agar aplikasi bisa berjalan 100% offline di HP tanpa server laptop?
-- **Jawaban Inti:** Model MobileNetV2 (.keras) dapat dikonversi ke format TensorFlow Lite (TFLite) dengan kuantisasi INT8 / FP16 sehingga ukuran total model menyusut ke <3 MB dan dapat dijalankan langsung secara offline di Android/iOS (misalnya via Flutter atau TensorFlow.js di browser).
-- **Poin Penguat:** Ini sudah masuk dalam roadmap pengembangan lanjutan proyek kami.
+### Q18. Apakah aplikasi ini benar-benar bisa berjalan 100% offline di HP tanpa server laptop?
+- **Jawaban Inti:** Ya, sudah 100% offline! Kami sudah mengonversi model MobileNetV2 (.keras) menjadi TensorFlow Lite terkuantisasi FP16 (meat_freshness_mobilenetv2.tflite, 4,95 MB) lewat export_tflite_model.py dan mengompilasinya ke dalam FreshMeatScanner.apk. Bahkan saat HP dalam mode pesawat (airplane mode), kamera/galeri dan inferensi AI tetap berjalan lancar dalam hitungan milidetik.
+- **Poin Penguat:** Ini membuktikan proyek kami tidak berhenti di notebook eksperimen saja, melainkan benar-benar tuntas sampai tahap edge deployment nyata.
 
 ### Q19. Bagaimana jika pengguna mengunggah foto yang BUKAN daging (misalnya foto wajah atau meja)?
 - **Jawaban Inti:** Pada sistem klasifikasi Softmax tertutup (closed-set), foto non-daging tetap dipaksa masuk ke salah satu dari 3 kelas. Solusi pengembangannya adalah menambahkan ambang batas kepercayaan (confidence threshold) atau mekanisme Out-of-Distribution (OOD) detection seperti referensi terbaru Bramantyo et al. (IEEE Access, 2026) yang kami sitasi di paper.
@@ -90,3 +108,23 @@
 ### Q20. Berapa jumlah referensi 5 tahun terakhir yang kalian gunakan di Paper IEEE?
 - **Jawaban Inti:** Total ada 14 referensi IEEE bernomor otomatis di Microsoft Word (Manage Sources), di mana 11 di antaranya terbit dalam 5 tahun terakhir (2021–2026) — melebihi syarat minimal 8 referensi — ditambah 3 paper fondasi utama (MobileNetV2 2018, EfficientNet 2019, Grad-CAM 2020).
 - **Poin Penguat:** Seluruh sitasi terurut otomatis berdasarkan urutan kemunculan pertama sesuai standar IEEE Conference.
+
+### Q21. Bagaimana proses konversi model Keras (.keras) menjadi TensorFlow Lite (.tflite) untuk Android?
+- **Jawaban Inti:** Di skrip export_tflite_model.py, kami menggabungkan backbone MobileNetV2 ImageNet, classifier head terlatih (mobilenetv2_meat_head.keras), dan layer peta aktivasi spasial 7×7 ke dalam satu model dual-output. Model diekspor via SavedModel (kompatibel Keras 3) lalu dikonversi dengan TFLiteConverter menggunakan kuantisasi FP16 (supported_types=[tf.float16]), menghasilkan file 4,95 MB dengan akurasi identik terhadap model FP32 aslinya.
+- **Poin Penguat:** Kuantisasi FP16 memangkas ukuran bobot hampir 50% tanpa memerlukan dataset kalibrasi representatif seperti INT8 penuh dan menjaga akurasi sampel tetap 99,79%–100%.
+
+### Q22. Bagaimana aplikasi Android menampilkan heatmap CAM secara offline padahal di HP tidak ada TensorFlow GradientTape?
+- **Jawaban Inti:** Kami merancang model TFLite ber-output ganda (dual-output): Output 0 adalah vektor probabilitas Softmax [1, 3], dan Output 1 adalah peta aktivasi spasial Spatial CAM [1, 7, 7] hasil rata-rata aktivasi positif (ReLU) dari lapisan konvolusi terakhir out_relu MobileNetV2. Di Flutter (lib/meat_classifier.dart), matriks 7×7 tersebut di-normalisasi [0, 1], di-upsample secara bilinear ke 224×224, lalu diwarnai dengan skema JET langsung di Dart untuk ditampilkan sebagai overlay interaktif.
+- **Poin Penguat:** Desain dual-output ini sangat cerdas karena hanya membutuhkan 1 kali forward pass di HP tanpa backpropagation.
+
+### Q23. Kenapa inferensi TFLite di skrip demo (8–16 ms) jauh lebih cepat dibanding Keras penuh (246,5 ms)?
+- **Jawaban Inti:** TensorFlow Lite membekukan grafik komputasi (frozen graph), menggabungkan operasi berurutan (operator fusion seperti Conv+BN+ReLU), menggunakan delegasi XNNPACK berbasis instruksi SIMD CPU, serta menghilangkan overhead Python eager execution dari Keras penuh. Hasilnya percepatan inferensi hingga >15× lebih cepat!
+- **Poin Penguat:** Angka 246,5 ms di Paper IEEE dilaporkan secara konsisten memakai Keras penuh untuk seluruh 4 model agar perbandingannya 100% adil (apple-to-apple).
+
+### Q24. Kenapa ukuran APK-nya 30 MB dan menggunakan arsitektur arm64-v8a?
+- **Jawaban Inti:** Kami membangun APK dengan flag --split-per-abi sehingga hanya menyertakan pustaka native arm64-v8a (arsitektur prosesor >99% HP Android modern sejak 2017) plus Flutter engine, library TensorFlow Lite C++ (libtensorflowlite_jni.so), dan model FP16 4,95 MB. Hasilnya ukuran turun drastis dari 73,2 MB (universal) menjadi hanya 30,0 MB sehingga sangat ringan diunduh langsung dari GitHub.
+- **Poin Penguat:** Versi fallback 32-bit (app-armeabi-v7a-release.apk, 25,4 MB) juga tetap kami sediakan di folder build jika diperlukan.
+
+### Q25. Jika dosen meminta melihat langsung kode di VS Code untuk membuktikan keaslian & reproducibility, file apa saja yang harus dibuka?
+- **Jawaban Inti:** Buka 4 file inti secara berurutan di VS Code: (1) Meat_Freshness_CNN_IEEE_Experiment.ipynb / ieee_cnn_experiment.py untuk menunjukkan stratified split 70/15/15 dengan seed=42 dan 4 arsitektur model; (2) export_tflite_model.py untuk menunjukkan konversi Keras -> TFLite FP16 dual-output; (3) presentasi_vscode_demo.py untuk menjalankan demo live di terminal VS Code; dan (4) flutter_meat_scanner/lib/meat_classifier.dart untuk menunjukkan inferensi offline di HP Android.
+- **Poin Penguat:** Seluruh file tersebut 100% sinkron dengan repositori GitHub resmi kelompok kami.

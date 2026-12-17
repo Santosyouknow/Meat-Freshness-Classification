@@ -1,5 +1,7 @@
 # Windows & Office temporary files
 ~$*.pptx
+~$*.docx
+~$*.xlsx
 Thumbs.db
 ehthumbs.db
 Desktop.ini
@@ -10,17 +12,23 @@ __pycache__/
 *$py.class
 .pytest_cache/
 .ipynb_checkpoints/
+_tmp_saved_model_*/
 
 # Virtual Environment
 env/
 venv/
 .venv/
 
-# IDE & Editors
-.vscode/
+# IDE & Editors (keep shared VS Code presentation settings)
+.vscode/*
+!.vscode/settings.json
 .idea/
 *.swp
 *.swo
 
-# Output demo result
+# Output demo result & unrelated local drafts
 demo_result.png
+presentasi_demo_output.png
+TEMPLATE_JOSCEX*
+figures_hd_joscex/
+test_p1.docx

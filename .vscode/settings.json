@@ -1,0 +1,17 @@
+{
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/.ipynb_checkpoints": true,
+    "**/~$*": true,
+    "TEMPLATE_JOSCEX*": true,
+    "figures_hd_joscex": true,
+    "test_p1.docx": true,
+    "flutter_meat_scanner/build": true,
+    "flutter_meat_scanner/.dart_tool": true
+  },
+  "editor.fontSize": 15,
+  "editor.wordWrap": "on",
+  "editor.minimap.enabled": false,
+  "workbench.startupEditor": "readme"
+}
