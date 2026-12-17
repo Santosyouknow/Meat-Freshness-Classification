@@ -1,14 +1,16 @@
 """
-Konversi Model Keras MobileNetV2 -> TensorFlow Lite (FP16 Dual-Output)
+Konversi Model Keras Dual-Engine -> TensorFlow Lite (FP16 Dual-Output)
 ======================================================================
 Proyek : Klasifikasi Kesegaran Daging + Explainable AI (Grad-CAM / Spatial CAM)
 Tim    : Visi Komputer — Telkom University Kampus Surabaya
 
-Output model TFLite (meat_freshness_mobilenetv2.tflite, ~4.95 MB):
-  - Input  : float32 [1, 224, 224, 3] ternormalisasi ke [-1, 1]
-  - Output :
-      1) probs       [1, 3]    -> probabilitas Softmax (Fresh, Half-Fresh, Spoiled)
-      2) spatial_cam [1, 7, 7] -> peta atensi spasial dari layer out_relu MobileNetV2
+Menghasilkan 2 model TFLite FP16 siap offline untuk aplikasi Android Flutter:
+  1. meat_freshness_mobilenetv2.tflite    (~4.95 MB) | Input [-1, 1]   | MobileNetV2 (Fast)
+  2. meat_freshness_efficientnetb0.tflite (~8.50 MB) | Input [0, 255]  | EfficientNetB0 (99.12% Acc)
+
+Masing-masing model ber-output ganda:
+  - probs       [1, 3]    -> probabilitas Softmax (Fresh, Half-Fresh, Spoiled)
+  - spatial_cam [1, 7, 7] -> peta atensi spasial dari layer konvolusi akhir
 """
 
 import os
@@ -16,43 +18,48 @@ import shutil
 import cv2
 import numpy as np
 import tensorflow as tf
-from tensorflow.keras.applications import MobileNetV2
-from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
+from tensorflow.keras.applications import MobileNetV2, EfficientNetB0
+from tensorflow.keras.applications.mobilenet_v2 import preprocess_input as mb_preprocess
+from tensorflow.keras.applications.efficientnet import preprocess_input as eff_preprocess
 
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
-HEAD_PATH = os.path.join(PROJECT_ROOT, "mobilenetv2_meat_head.keras")
-OUT_TFLITE = os.path.join(PROJECT_ROOT, "meat_freshness_mobilenetv2.tflite")
-FLUTTER_ASSET_TFLITE = os.path.join(
-    PROJECT_ROOT, "flutter_meat_scanner", "assets", "models", "meat_freshness_mobilenetv2.tflite"
-)
+FLUTTER_MODELS_DIR = os.path.join(PROJECT_ROOT, "flutter_meat_scanner", "assets", "models")
 CLASSES = ["Fresh", "Half-Fresh", "Spoiled"]
 
 
-def build_dual_output_model() -> tf.keras.Model:
-    """Gabungkan backbone MobileNetV2 ImageNet + classifier head terlatih + peta CAM 7x7."""
-    base_model = MobileNetV2(weights="imagenet", include_top=False, input_shape=(224, 224, 3))
-    head_model = tf.keras.models.load_model(HEAD_PATH)
+def export_model(model_key: str) -> str:
+    if model_key == "mobilenetv2":
+        head_path = os.path.join(PROJECT_ROOT, "mobilenetv2_meat_head.keras")
+        out_name = "meat_freshness_mobilenetv2.tflite"
+        base_model = MobileNetV2(weights="imagenet", include_top=False, input_shape=(224, 224, 3))
+        preprocess_fn = mb_preprocess
+        title = "MobileNetV2"
+    elif model_key == "efficientnetb0":
+        head_path = os.path.join(PROJECT_ROOT, "efficientnetb0_meat_head.keras")
+        out_name = "meat_freshness_efficientnetb0.tflite"
+        base_model = EfficientNetB0(weights="imagenet", include_top=False, input_shape=(224, 224, 3))
+        preprocess_fn = eff_preprocess
+        title = "EfficientNetB0"
+    else:
+        raise ValueError(f"Model tidak dikenal: {model_key}")
+
+    print(f"\n=== [{title}] Membangun dual-output model & mengonversi ke TFLite FP16 ===")
+    head_model = tf.keras.models.load_model(head_path)
 
     inp = tf.keras.Input(shape=(224, 224, 3), name="input_image")
-    feat_map = base_model(inp, training=False)          # [None, 7, 7, 1280]
+    feat_map = base_model(inp, training=False)          # [None, 7, 7, C]
     probs = head_model(feat_map, training=False)        # [None, 3]
     spatial_cam = tf.keras.layers.Lambda(
         lambda x: tf.reduce_mean(tf.nn.relu(x), axis=-1),
         name="spatial_cam",
     )(feat_map)                                         # [None, 7, 7]
 
-    return tf.keras.Model(
-        inputs=inp,
-        outputs=[probs, spatial_cam],
-        name="FreshMeatScanner_MobileNetV2",
-    )
+    full_model = tf.keras.Model(inputs=inp, outputs=[probs, spatial_cam], name=f"FreshMeat_{title}")
 
-
-def export_fp16_tflite(model: tf.keras.Model) -> None:
-    """Ekspor model Keras 3 ke SavedModel lalu kuantisasi FP16 ke format .tflite."""
-    saved_dir = os.path.join(PROJECT_ROOT, "_tmp_saved_model_mb")
+    out_tflite = os.path.join(PROJECT_ROOT, out_name)
+    saved_dir = os.path.join(PROJECT_ROOT, f"_tmp_saved_model_{model_key}")
     try:
-        model.export(saved_dir)
+        full_model.export(saved_dir)
         converter = tf.lite.TFLiteConverter.from_saved_model(saved_dir)
         converter.optimizations = [tf.lite.Optimize.DEFAULT]
         converter.target_spec.supported_types = [tf.float16]
@@ -60,32 +67,29 @@ def export_fp16_tflite(model: tf.keras.Model) -> None:
     finally:
         shutil.rmtree(saved_dir, ignore_errors=True)
 
-    with open(OUT_TFLITE, "wb") as f:
+    with open(out_tflite, "wb") as f:
         f.write(tflite_bytes)
 
-    if os.path.isdir(os.path.dirname(FLUTTER_ASSET_TFLITE)):
-        shutil.copy2(OUT_TFLITE, FLUTTER_ASSET_TFLITE)
+    os.makedirs(FLUTTER_MODELS_DIR, exist_ok=True)
+    shutil.copy2(out_tflite, os.path.join(FLUTTER_MODELS_DIR, out_name))
 
-    size_mb = os.path.getsize(OUT_TFLITE) / (1024 * 1024)
-    print(f"[OK] Model TFLite FP16 tersimpan: {OUT_TFLITE} ({size_mb:.2f} MB)")
+    size_mb = os.path.getsize(out_tflite) / (1024 * 1024)
+    print(f"[OK] {out_name} tersimpan ({size_mb:.2f} MB) & disalin ke Flutter assets/models/")
 
-
-def verify_tflite_on_samples() -> None:
-    """Verifikasi akurasi & bentuk tensor TFLite pada 3 sampel nyata."""
-    interpreter = tf.lite.Interpreter(model_path=OUT_TFLITE)
+    # Verifikasi inferensi pada 3 sampel nyata
+    interpreter = tf.lite.Interpreter(model_path=out_tflite)
     interpreter.allocate_tensors()
     in_det = interpreter.get_input_details()
     out_det = interpreter.get_output_details()
-
     probs_idx = next(i for i, d in enumerate(out_det) if list(d["shape"]) == [1, 3])
     cam_idx = next(i for i, d in enumerate(out_det) if list(d["shape"]) == [1, 7, 7])
 
-    print("\nVerifikasi Inferensi TFLite pada 3 Sampel:")
+    print(f"Verifikasi {title} TFLite (in={in_det[0]['shape'].tolist()}, probs_idx={probs_idx}, cam_idx={cam_idx}):")
     for smp in ["fresh", "half_fresh", "spoiled"]:
         sample_path = os.path.join(PROJECT_ROOT, "mobile_app", "static", "samples", f"sample_{smp}.jpg")
         img = cv2.cvtColor(cv2.imread(sample_path), cv2.COLOR_BGR2RGB)
         img = cv2.resize(img, (224, 224), interpolation=cv2.INTER_AREA)
-        x = preprocess_input(np.expand_dims(img.astype(np.float32), axis=0))
+        x = preprocess_fn(np.expand_dims(img.astype(np.float32), axis=0))
 
         interpreter.set_tensor(in_det[0]["index"], x)
         interpreter.invoke()
@@ -93,15 +97,12 @@ def verify_tflite_on_samples() -> None:
         cm = interpreter.get_tensor(out_det[cam_idx]["index"])[0]
         pred_i = int(np.argmax(pr))
         print(
-            f"  - {smp:10s} -> Prediksi: {CLASSES[pred_i]:10s} "
-            f"({pr[pred_i] * 100:6.2f}%) | CAM range: [{cm.min():.3f}, {cm.max():.3f}]"
+            f"  - {smp:10s} -> {CLASSES[pred_i]:10s} ({pr[pred_i] * 100:6.2f}%) "
+            f"| CAM [{cm.min():.3f}, {cm.max():.3f}]"
         )
+    return out_tflite
 
 
 if __name__ == "__main__":
-    print("[1/3] Membangun arsitektur dual-output MobileNetV2 + Spatial CAM...")
-    dual_model = build_dual_output_model()
-    print("[2/3] Mengonversi ke TensorFlow Lite (FP16)...")
-    export_fp16_tflite(dual_model)
-    print("[3/3] Memverifikasi inferensi pada sampel uji...")
-    verify_tflite_on_samples()
+    export_model("mobilenetv2")
+    export_model("efficientnetb0")

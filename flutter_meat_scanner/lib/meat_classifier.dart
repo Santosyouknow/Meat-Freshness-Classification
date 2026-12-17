@@ -4,6 +4,46 @@ import 'package:flutter/material.dart';
 import 'package:image/image.dart' as img;
 import 'package:flutter_litert/flutter_litert.dart';
 
+enum MeatModelType {
+  mobileNetV2,
+  efficientNetB0,
+}
+
+extension MeatModelMeta on MeatModelType {
+  String get displayName => switch (this) {
+        MeatModelType.mobileNetV2 => 'MobileNetV2',
+        MeatModelType.efficientNetB0 => 'EfficientNetB0',
+      };
+
+  String get shortTag => switch (this) {
+        MeatModelType.mobileNetV2 => 'Fast Edge',
+        MeatModelType.efficientNetB0 => '99.12% Best',
+      };
+
+  String get subtitle => switch (this) {
+        MeatModelType.mobileNetV2 => '2.62M params · 4.95 MB · Super Cepat',
+        MeatModelType.efficientNetB0 => '4.41M params · 8.5 MB · Akurasi Tertinggi',
+      };
+
+  String get accuracyText => switch (this) {
+        MeatModelType.mobileNetV2 => '98.24%',
+        MeatModelType.efficientNetB0 => '99.12%',
+      };
+
+  String get paramsText => switch (this) {
+        MeatModelType.mobileNetV2 => '2.62M',
+        MeatModelType.efficientNetB0 => '4.41M',
+      };
+
+  String get assetPath => switch (this) {
+        MeatModelType.mobileNetV2 => 'assets/models/meat_freshness_mobilenetv2.tflite',
+        MeatModelType.efficientNetB0 => 'assets/models/meat_freshness_efficientnetb0.tflite',
+      };
+
+  /// MobileNetV2 expects [-1.0, 1.0]; EfficientNetB0 has built-in rescaling expecting [0.0, 255.0].
+  bool get normalizeMinusOneToOne => this == MeatModelType.mobileNetV2;
+}
+
 class DiagnosisMeta {
   final String title;
   final String subtitle;
@@ -25,24 +65,40 @@ class DiagnosisMeta {
 }
 
 class ScanResult {
+  final MeatModelType modelType;
   final String label;
   final double confidence;
   final Map<String, double> probabilities;
   final double latencyMs;
+  final Uint8List rawInputBytes;
   final Uint8List originalBytes;
   final Uint8List heatmapPngBytes;
   final DiagnosisMeta meta;
   final DateTime timestamp;
 
   ScanResult({
+    required this.modelType,
     required this.label,
     required this.confidence,
     required this.probabilities,
     required this.latencyMs,
+    required this.rawInputBytes,
     required this.originalBytes,
     required this.heatmapPngBytes,
     required this.meta,
     required this.timestamp,
+  });
+}
+
+class _LoadedEngine {
+  final Interpreter interpreter;
+  final int probsOutIdx;
+  final int camOutIdx;
+
+  _LoadedEngine({
+    required this.interpreter,
+    required this.probsOutIdx,
+    required this.camOutIdx,
   });
 }
 
@@ -52,8 +108,8 @@ class MeatClassifier {
   static const Map<String, DiagnosisMeta> diagnosisMap = {
     'Fresh': DiagnosisMeta(
       title: 'FRESH MEAT',
-      subtitle: 'Optimal Quality • Safe to Consume',
-      badgeText: 'GRADE A • SAFE',
+      subtitle: 'Optimal Quality · Safe to Consume',
+      badgeText: 'GRADE A · SAFE',
       statusColor: Color(0xFF16A34A),
       tags: ['Oxymyoglobin Active', 'Firm White Marbling', 'Low Microbial Risk'],
       biochemical:
@@ -63,8 +119,8 @@ class MeatClassifier {
     ),
     'Half-Fresh': DiagnosisMeta(
       title: 'HALF-FRESH',
-      subtitle: 'Transitional Stage • Cook Immediately',
-      badgeText: 'WARNING • TRANSITION',
+      subtitle: 'Transitional Stage · Cook Immediately',
+      badgeText: 'WARNING · TRANSITION',
       statusColor: Color(0xFFD97706),
       tags: ['Early Oxidation', 'Dull Pink Tone', 'Cook Thoroughly'],
       biochemical:
@@ -74,8 +130,8 @@ class MeatClassifier {
     ),
     'Spoiled': DiagnosisMeta(
       title: 'SPOILED MEAT',
-      subtitle: 'Degraded Quality • Do Not Consume',
-      badgeText: 'DANGER • REJECT',
+      subtitle: 'Degraded Quality · Do Not Consume',
+      badgeText: 'DANGER · REJECT',
       statusColor: Color(0xFFDC2626),
       tags: ['Metmyoglobin Dominant', 'Lipid Breakdown', 'Foodborne Risk'],
       biochemical:
@@ -85,38 +141,53 @@ class MeatClassifier {
     ),
   };
 
-  Interpreter? _interpreter;
-  int _probsOutIdx = 1;
-  int _camOutIdx = 0;
+  final Map<MeatModelType, _LoadedEngine> _engines = {};
 
-  bool get isLoaded => _interpreter != null;
+  bool isLoaded(MeatModelType type) => _engines.containsKey(type);
 
-  Future<void> init() async {
-    if (_interpreter != null) return;
+  Future<_LoadedEngine> loadModel(MeatModelType type) async {
+    final existing = _engines[type];
+    if (existing != null) return existing;
+
     final options = InterpreterOptions()..threads = 4;
-    _interpreter = await Interpreter.fromAsset(
-      'assets/models/meat_freshness_mobilenetv2.tflite',
+    final interpreter = await Interpreter.fromAsset(
+      type.assetPath,
       options: options,
     );
 
-    final outTensors = _interpreter!.getOutputTensors();
+    int probsOutIdx = 1;
+    int camOutIdx = 0;
+    final outTensors = interpreter.getOutputTensors();
     for (int i = 0; i < outTensors.length; i++) {
       final shape = outTensors[i].shape;
       if (shape.length == 2 && shape[1] == 3) {
-        _probsOutIdx = i;
+        probsOutIdx = i;
       } else if (shape.length == 3 && shape[1] == 7 && shape[2] == 7) {
-        _camOutIdx = i;
+        camOutIdx = i;
       }
     }
+
+    final engine = _LoadedEngine(
+      interpreter: interpreter,
+      probsOutIdx: probsOutIdx,
+      camOutIdx: camOutIdx,
+    );
+    _engines[type] = engine;
+    return engine;
   }
 
   void dispose() {
-    _interpreter?.close();
-    _interpreter = null;
+    for (final engine in _engines.values) {
+      engine.interpreter.close();
+    }
+    _engines.clear();
   }
 
-  Future<ScanResult> classifyBytes(Uint8List rawBytes) async {
-    await init();
+  Future<ScanResult> classifyBytes(
+    Uint8List rawBytes, {
+    required MeatModelType modelType,
+  }) async {
+    final engine = await loadModel(modelType);
 
     final decoded = img.decodeImage(rawBytes);
     if (decoded == null) {
@@ -146,15 +217,23 @@ class MeatClassifier {
       interpolation: img.Interpolation.average,
     );
 
-    // MobileNetV2 preprocessing: float32 in [-1.0, 1.0]
+    // Model-specific preprocessing:
+    // MobileNetV2 -> [-1.0, 1.0] | EfficientNetB0 -> [0.0, 255.0]
     final inputBuffer = Float32List(1 * 224 * 224 * 3);
     int ptr = 0;
+    final normMinusOne = modelType.normalizeMinusOneToOne;
     for (int y = 0; y < 224; y++) {
       for (int x = 0; x < 224; x++) {
         final px = modelImg.getPixel(x, y);
-        inputBuffer[ptr++] = (px.r / 127.5) - 1.0;
-        inputBuffer[ptr++] = (px.g / 127.5) - 1.0;
-        inputBuffer[ptr++] = (px.b / 127.5) - 1.0;
+        if (normMinusOne) {
+          inputBuffer[ptr++] = (px.r / 127.5) - 1.0;
+          inputBuffer[ptr++] = (px.g / 127.5) - 1.0;
+          inputBuffer[ptr++] = (px.b / 127.5) - 1.0;
+        } else {
+          inputBuffer[ptr++] = px.r.toDouble();
+          inputBuffer[ptr++] = px.g.toDouble();
+          inputBuffer[ptr++] = px.b.toDouble();
+        }
       }
     }
 
@@ -166,12 +245,12 @@ class MeatClassifier {
     );
 
     final Map<int, Object> outputs = {
-      _probsOutIdx: probsOut,
-      _camOutIdx: camOut,
+      engine.probsOutIdx: probsOut,
+      engine.camOutIdx: camOut,
     };
 
     final sw = Stopwatch()..start();
-    _interpreter!.runForMultipleInputs([inputReshaped], outputs);
+    engine.interpreter.runForMultipleInputs([inputReshaped], outputs);
     sw.stop();
 
     final probs = probsOut[0];
@@ -190,10 +269,12 @@ class MeatClassifier {
     final previewJpg = Uint8List.fromList(img.encodeJpg(previewImg, quality: 90));
 
     return ScanResult(
+      modelType: modelType,
       label: label,
       confidence: confidence,
       probabilities: probMap,
       latencyMs: sw.elapsedMicroseconds / 1000.0,
+      rawInputBytes: rawBytes,
       originalBytes: previewJpg,
       heatmapPngBytes: heatmapBytes,
       meta: diagnosisMap[label]!,

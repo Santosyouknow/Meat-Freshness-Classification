@@ -2,7 +2,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB.svg)](https://www.python.org/)
 [![TensorFlow](https://img.shields.io/badge/TensorFlow-2.16%20%7C%20TFLite%20FP16-FF6F00.svg)](https://www.tensorflow.org/)
-[![Flutter](https://img.shields.io/badge/Flutter-Android%20APK%20(30%20MB)-02569B.svg)](https://flutter.dev/)
+[![Flutter](https://img.shields.io/badge/Flutter-Android%20APK%20v2.0%20(38.9%20MB)-02569B.svg)](https://flutter.dev/)
 [![Test Accuracy](https://img.shields.io/badge/Best%20Test%20Accuracy-99.12%25-10B981.svg)](#hasil-eksperimen-4-model-ieee)
 [![Spoiled Recall](https://img.shields.io/badge/Spoiled%20Recall-100.00%25-DC2626.svg)](#hasil-eksperimen-4-model-ieee)
 [![Reproducible](https://img.shields.io/badge/Seed-42%20(70%2F15%2F15)-6366F1.svg)](Meat_Freshness_CNN_IEEE_Experiment.ipynb)
@@ -23,11 +23,14 @@ Repositori ini memuat keseluruhan implementasi *end-to-end* untuk klasifikasi mu
 
 ---
 
-## Unduh Aplikasi Android (`FreshMeatScanner.apk`)
+## Unduh Aplikasi Android (`FreshMeatScanner.apk` v2.0 — Dual AI + Logo 3D)
 
-- **Download APK (30.0 MB, Android `arm64-v8a`, 100% Offline):**  
+- **Download APK (38.9 MB, Android `arm64-v8a`, 100% Offline):**  
   [FreshMeatScanner.apk (Direct Download)](https://github.com/Santosyouknow/Meat-Freshness-Classification/raw/main/FreshMeatScanner.apk)
-- **Fitur APK:** Kamera HP, Galeri HP, 3 Sampel Uji Bawaan (`Fresh`, `Half-Fresh`, `Spoiled`), Inferensi Offline `MobileNetV2` TFLite FP16, Overlay Heatmap CAM XAI dengan slider transparansi, dan Riwayat Pindaian.
+- **Fitur APK v2.0:**
+  - **Dual-Model Offline Switcher (`MobileNetV2` ↔ `EfficientNetB0`):** ganti model langsung di layar pemindai maupun di layar hasil untuk membandingkan akurasi & latensi (ms) secara real-time pada foto yang sama tanpa internet.
+  - **UI Modern + Logo 3D Kustom:** tampilan *glassmorphism* + *Bento cards*, ikon aplikasi 3D di home screen Android, animasi *optical scan beam*, dan viewfinder kamera pro.
+  - **Kamera HP, Galeri HP & 3 Sampel Dataset Cepat** (`Fresh`, `Half-Fresh`, `Spoiled`) + *overlay* heatmap Spatial CAM XAI dengan slider transparansi + riwayat pindaian sesi.
 
 ---
 
