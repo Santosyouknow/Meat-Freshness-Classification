@@ -14,6 +14,23 @@
 
 > **Deployment Android Offline:** `FreshMeatScanner.apk` (`30,0 MB`, `arm64-v8a`, Flutter + `flutter_litert`) memuat `meat_freshness_mobilenetv2.tflite` (FP16 dual-output, `4,95 MB`) dengan latensi inferensi **8–16 ms** via XNNPACK dan berjalan **100% offline** tanpa server/internet.
 
+## 1B. Hyperparameter Pelatihan Lengkap (`ieee_cnn_experiment.py`)
+| Hyperparameter | Nilai / Konfigurasi | Keterangan |
+| :--- | :--- | :--- |
+| Random Seed | `42` (Python, NumPy, TensorFlow, Split) | 100% deterministik & *reproducible* |
+| Input Image Size | `224 × 224 × 3` (RGB, `cv2.INTER_AREA`) | Dimensi baku ImageNet |
+| Data Split | Stratified `70% / 15% / 15%` | `1.586` Train / `340` Val / `340` Test |
+| Epochs | `20` epoch (semua 4 model) | Perbandingan adil (*apple-to-apple*) |
+| Batch Size | `32` (Train & Eval) / `64` (Feature Extract) | Seimbang antara gradien & memori |
+| Optimizer | `Adam` | Adaptif, konvergen cepat |
+| Learning Rate | `1e-3` (`0,001`) | Diseragamkan di seluruh 4 model |
+| Loss Function | `sparse_categorical_crossentropy` | Klasifikasi 3 kelas label integer |
+| Normalisasi | Custom CNN `[0,1]`, MobileNetV2 `[-1,1]`, EffNetB0 internal | Mengikuti praproses baku tiap backbone |
+| Data Augmentation | Flip H+V, Rotation `±10%`, Zoom `±10%`, Contrast `±10%` | Online di Training Set saja (Model 2) |
+| Regularisasi | Model 2: `BN` + `Dropout(0.35, 0.25)` \| TL: `BN` + `Dropout(0.30, 0.20)` | Menekan *overfitting* |
+| Transfer Learning | Frozen Backbone (`trainable=False`) + Head `256→128→3` | Hemat waktu latih & cegah *overfitting* |
+| Callback / Patience | `ModelCheckpoint(monitor='val_loss', save_best_only=True)` | Tanpa EarlyStopping/patience; bobot terbaik otomatis dipakai uji |
+
 ## 2. Urutan Live Demo di VS Code & HP Android
 ### A. Demo VS Code (Laptop)
 1. Buka 4 file inti di VS Code: `presentasi_vscode_demo.py`, `ieee_cnn_experiment.py`, `export_tflite_model.py`, `flutter_meat_scanner/lib/meat_classifier.dart`.

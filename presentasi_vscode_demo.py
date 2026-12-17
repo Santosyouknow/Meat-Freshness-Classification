@@ -60,6 +60,7 @@ def show_dataset_summary(data: dict) -> None:
     print("=" * 86)
     print(f"  Total Citra     : {ds['total']:,} citra RGB (Kaggle Meat Freshness Dataset)")
     print(f"  Dimensi Input   : {ds['img_size']} x {ds['img_size']} piksel | Batch Size: {ds['batch_size']} | Epochs: {ds['epochs']}")
+    print("  Hyperparameter  : Optimizer=Adam | LR=1e-3 (0.001) | Loss=SparseCatCE | Checkpoint=Best val_loss")
     print(f"  Pembagian Data  : Stratified Split 70% Train / 15% Val / 15% Held-Out Test (Seed={ds['seed']})")
     print("-" * 86)
     print(f"  {'Partisi':<12} | {'Fresh':>8} | {'Half-Fresh':>12} | {'Spoiled':>9} | {'Total':>8}")
