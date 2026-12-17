@@ -1,0 +1,10 @@
+{
+  "name": "Fresh Meat Scanner — AI Quality Inspector",
+  "short_name": "MeatScanner",
+  "description": "Mobile AI app for meat freshness classification (Fresh, Half-Fresh, Spoiled) with Grad-CAM XAI.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#7F1D1D",
+  "theme_color": "#991B1B",
+  "orientation": "portrait"
+}

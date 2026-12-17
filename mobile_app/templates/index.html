@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#991B1B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Fresh Meat Scanner — AI Quality Inspector</title>
+  <link rel="manifest" href="/static/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --crimson-dark: #6E0D0D;
+      --crimson-mid: #B91C1C;
+      --crimson-bright: #D92626;
+      --obsidian: #09090B;
+      --charcoal: #18181B;
+      --white: #FFFFFF;
+      --off-white: #F7F7F8;
+      --muted: #71717A;
+      --safe: #16A34A;
+      --warn: #D97706;
+      --danger: #DC2626;
+      --radius-phone: 40px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #DFDFE2;
+      color: var(--obsidian);
+      overflow-x: hidden;
+    }
+
+    /* Desktop phone mockup wrapper; edge-to-edge on real smartphones */
+    .stage {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 12px;
+      background: radial-gradient(circle at 20% 20%, #EBEBED 0%, #D4D4D8 100%);
+    }
+
+    .phone-shell {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      height: 850px;
+      max-height: calc(100dvh - 36px);
+      background: var(--white);
+      border-radius: var(--radius-phone);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.25), 0 0 0 8px #111113;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (max-width: 520px) {
+      .stage {
+        padding: 0;
+        background: var(--obsidian);
+      }
+      .phone-shell {
+        max-width: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* Screens */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(24px);
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+      z-index: 5;
+    }
+
+    /* Shared Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px 10px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.93); }
+    .icon-btn.black { background: var(--obsidian); color: var(--white); }
+    .icon-btn.crimson { background: var(--crimson-bright); color: var(--white); }
+
+    .badge-count {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--white);
+      color: var(--crimson-mid);
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+
+    /* =====================================================
+       SCREEN 1: HERO SPLASH (Matching Reference Center Card)
+       ===================================================== */
+    #screen-hero {
+      background: radial-gradient(circle at 50% 42%, #C81E1E 0%, #991B1B 48%, #5B0A0A 100%);
+      color: var(--white);
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .hero-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 24px;
+      text-align: center;
+    }
+
+    .hero-pills {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .glass-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--white);
+      backdrop-filter: blur(8px);
+    }
+
+    .hero-sub {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      color: rgba(255, 210, 210, 0.85);
+      text-transform: uppercase;
+      margin-bottom: -4px;
+    }
+
+    .hero-title {
+      font-family: 'Anton', Impact, 'Arial Black', sans-serif;
+      font-size: 66px;
+      line-height: 0.96;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--white);
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      margin-bottom: 18px;
+    }
+
+    .hero-visual-wrap {
+      position: relative;
+      width: 245px;
+      height: 245px;
+      margin: 6px auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-visual-ring {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px dashed rgba(255, 255, 255, 0.32);
+      animation: spinSlow 24s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .hero-meat-img {
+      width: 222px;
+      height: 222px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 5px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .hero-scan-tag {
+      position: absolute;
+      bottom: 6px;
+      background: var(--obsidian);
+      color: var(--white);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22C55E;
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    .hero-caption {
+      font-size: 12.5px;
+      color: rgba(255, 232, 232, 0.85);
+      max-width: 290px;
+      line-height: 1.45;
+      margin-top: 6px;
+    }
+
+    .hero-footer {
+      padding: 16px 22px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cta-white {
+      width: 100%;
+      padding: 16px 22px;
+      border-radius: 999px;
+      border: none;
+      background: var(--white);
+      color: var(--obsidian);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      transition: transform 0.15s ease;
+    }
+    .cta-white:active { transform: scale(0.98); }
+
+    .cta-ghost {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.22);
+      color: var(--white);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* =====================================================
+       SCREEN 2: CAMERA & GALLERY SCANNER (Reference Left Card)
+       ===================================================== */
+    #screen-scanner {
+      background: var(--white);
+    }
+
+    .model-switch {
+      display: inline-flex;
+      background: #F1F1F3;
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .model-opt {
+      border: none;
+      background: transparent;
+      color: #52525B;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .model-opt.active {
+      background: var(--obsidian);
+      color: var(--white);
+    }
+
+    .scanner-content {
+      flex: 1;
+      padding: 4px 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .scanner-header h2 {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--obsidian);
+    }
+    .scanner-header p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .mode-tab {
+      padding: 11px 12px;
+      border-radius: 16px;
+      border: 1.5px solid #E4E4E7;
+      background: var(--white);
+      color: var(--obsidian);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .mode-tab.active {
+      background: var(--obsidian);
+      color: var(--white);
+      border-color: var(--obsidian);
+    }
+
+    /* Preview / Viewfinder Box */
+    .viewport-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 0.96;
+      background: #141416;
+      border-radius: 26px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+    }
+
+    .viewport-card video,
+    .viewport-card img.preview-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .viewport-placeholder {
+      text-align: center;
+      color: #D4D4D8;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .viewport-placeholder .cam-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+    }
+
+    .viewport-placeholder span {
+      font-size: 13px;
+      font-weight: 600;
+      color: #E4E4E7;
+    }
+    .viewport-placeholder small {
+      font-size: 11px;
+      color: #A1A1AA;
+    }
+
+    /* Viewfinder corner guides */
+    .vf-corners {
+      position: absolute;
+      inset: 18px;
+      pointer-events: none;
+    }
+    .vf-corners::before, .vf-corners::after {
+      content: "";
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: rgba(255, 255, 255, 0.7);
+      border-style: solid;
+    }
+    .vf-corners::before { top: 0; left: 0; border-width: 3px 0 0 3px; border-radius: 6px 0 0 0; }
+    .vf-corners::after { bottom: 0; right: 0; border-width: 0 3px 3px 0; border-radius: 0 0 6px 0; }
+
+    .camera-controls {
+      position: absolute;
+      bottom: 14px;
+      left: 0;
+      right: 0;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      z-index: 5;
+    }
+
+    .shutter-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 4px solid var(--white);
+      background: var(--crimson-bright);
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease;
+    }
+    .shutter-btn:active { transform: scale(0.9); }
+
+    .cam-mini-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(0, 0, 0, 0.65);
+      color: var(--white);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    /* Quick Upload Row */
+    .upload-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .upload-pill-btn {
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1.5px dashed #D4D4D8;
+      background: var(--off-white);
+      color: var(--obsidian);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Black Pill Chips (Exact reference match: Grilling | Broiling | Pan-Seared) */
+    .sample-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: -6px;
+    }
+    .black-pills-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .black-pill {
+      flex: 1;
+      min-width: 90px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: none;
+      background: var(--obsidian);
+      color: var(--white);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .black-pill:active { transform: scale(0.95); }
+    .black-pill.selected { background: var(--crimson-mid); }
+
+    .cta-crimson {
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #DC2626 0%, #991B1B 100%);
+      color: var(--white);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 12px 26px rgba(185, 28, 28, 0.32);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+      margin-top: auto;
+    }
+    .cta-crimson:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .cta-crimson:active:not(:disabled) { transform: scale(0.98); }
+
+    /* =====================================================
+       SCREEN 3: RESULT + GRAD-CAM (Reference Right Card!)
+       ===================================================== */
+    #screen-result {
+      background: var(--white);
+    }
+
+    .result-photo-stage {
+      position: relative;
+      padding: 0 20px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .xai-toggle-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      background: var(--crimson-bright);
+      color: var(--white);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .xai-toggle-pill.off {
+      background: #E4E4E7;
+      color: var(--obsidian);
+    }
+
+    .result-img-box {
+      position: relative;
+      width: 100%;
+      height: 235px;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #111;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.16);
+    }
+
+    .result-img-box img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    #res-heatmap-layer {
+      opacity: 0.45;
+      transition: opacity 0.12s linear;
+    }
+
+    .opacity-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 0 4px;
+    }
+    .opacity-bar span {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .opacity-bar input[type="range"] {
+      flex: 1;
+      accent-color: var(--crimson-mid);
+      cursor: pointer;
+    }
+
+    /* Jet Black Bottom Sheet (Exact match to $16.20 Delmonico Steak sheet!) */
+    .black-sheet {
+      flex: 1;
+      background: var(--obsidian);
+      color: var(--white);
+      border-radius: 34px 34px 0 0;
+      padding: 22px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.18);
+    }
+
+    .sheet-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .grade-badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--white);
+    }
+
+    .conf-number {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--white);
+    }
+
+    .sheet-title {
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: 36px;
+      line-height: 1.02;
+      letter-spacing: 0.02em;
+      color: var(--white);
+    }
+
+    .sheet-meta {
+      font-size: 12px;
+      color: #A1A1AA;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: -6px;
+    }
+
+    /* Crisp White Pills on Black Sheet (Exact match to Rich Marbling pills!) */
+    .white-pills-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .white-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--white);
+      color: var(--obsidian);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* Probability Bars */
+    .prob-box {
+      background: #141417;
+      border: 1px solid #27272A;
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .prob-row {
+      display: grid;
+      grid-template-columns: 78px 1fr 48px;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .prob-track {
+      height: 8px;
+      background: #27272A;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .prob-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    .advice-card {
+      background: #141417;
+      border-left: 3px solid var(--crimson-bright);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 11.8px;
+      line-height: 1.45;
+      color: #D4D4D8;
+    }
+    .advice-card strong { color: var(--white); }
+
+    /* Loading Overlay */
+    .loading-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 9, 11, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      color: var(--white);
+      z-index: 40;
+    }
+    .loading-overlay.show { display: flex; }
+    .spinner {
+      width: 46px;
+      height: 46px;
+      border: 4px solid rgba(255, 255, 255, 0.2);
+      border-top-color: var(--crimson-bright);
+      border-radius: 50%;
+      animation: spinSlow 0.8s linear infinite;
+    }
+
+    /* Slide-over History & Info Drawer */
+    .drawer-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 50;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .drawer {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      width: 84%;
+      max-width: 330px;
+      background: var(--obsidian);
+      color: var(--white);
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 55;
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 16px;
+      background: #18181B;
+      cursor: pointer;
+      border: 1px solid #27272A;
+    }
+    .history-item img {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      object-fit: cover;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .spec-box {
+      background: #18181B;
+      border: 1px solid #27272A;
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .spec-box small { display: block; color: #A1A1AA; font-size: 10px; }
+    .spec-box strong { font-size: 14px; color: var(--white); }
+
+    .toast {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--obsidian);
+      color: var(--white);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 60;
+      white-space: nowrap;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="phone-shell">
+
+      <!-- =====================================================
+           SCREEN 1: HERO LANDING (FRESH MEAT SCANNER)
+           ===================================================== -->
+      <section id="screen-hero" class="screen active">
+        <div class="topbar">
+          <button class="icon-btn black" onclick="openDrawer()" aria-label="Menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="7" r="2.2"/>
+              <circle cx="7" cy="17" r="2.2"/><circle cx="17" cy="17" r="2.2"/>
+            </svg>
+          </button>
+          <button class="icon-btn crimson" onclick="openDrawer()" aria-label="History">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/>
+            </svg>
+            <span class="badge-count" id="hero-history-count">0</span>
+          </button>
+        </div>
+
+        <div class="hero-body">
+          <div class="hero-pills">
+            <div class="glass-pill">99.1% <span style="color:#FACC15;">★</span></div>
+            <div class="glass-pill">Grad-CAM XAI</div>
+          </div>
+
+          <div class="hero-sub">FRESH MEAT</div>
+          <h1 class="hero-title">SCANNER</h1>
+
+          <div class="hero-visual-wrap">
+            <div class="hero-visual-ring"></div>
+            <img src="/static/samples/sample_fresh.jpg" alt="Fresh Meat Cut" class="hero-meat-img" />
+            <div class="hero-scan-tag">
+              <span class="pulse-dot"></span> AI Vision Ready
+            </div>
+          </div>
+
+          <p class="hero-caption">
+            Deteksi kesegaran daging 3 kelas (Fresh, Half-Fresh, Spoiled) berbasis MobileNetV2 &amp; EfficientNetB0 + Explainable Grad-CAM.
+          </p>
+        </div>
+
+        <div class="hero-footer">
+          <button class="cta-white" onclick="goScreen('scanner')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+            Scan Meat Freshness
+          </button>
+          <button class="cta-ghost" onclick="openDirectGallery()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/>
+              <path d="M21 15l-5-5L5 21"/>
+            </svg>
+            Ambil Foto dari Galeri
+          </button>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SCREEN 2: CAMERA & GALLERY SCANNER
+           ===================================================== -->
+      <section id="screen-scanner" class="screen">
+        <div class="topbar">
+          <button class="icon-btn black" onclick="goScreen('hero')" aria-label="Back">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+
+          <div class="model-switch" role="group" aria-label="Model">
+            <button class="model-opt active" id="opt-mb" onclick="selectModel('mobilenetv2')">MobileNetV2</button>
+            <button class="model-opt" id="opt-eff" onclick="selectModel('efficientnetb0')">EfficientNetB0</button>
+          </div>
+
+          <button class="icon-btn crimson" onclick="openDrawer()" aria-label="History">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/>
+            </svg>
+            <span class="badge-count" id="scan-history-count">0</span>
+          </button>
+        </div>
+
+        <div class="scanner-content">
+          <div class="scanner-header">
+            <h2>Inspect Meat Cut</h2>
+            <p>Gunakan kamera langsung, unggah dari galeri, atau uji sampel dataset.</p>
+          </div>
+
+          <div class="mode-tabs">
+            <button class="mode-tab active" id="tab-gallery" onclick="setInputMode('gallery')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
+              </svg>
+              Galeri / Foto
+            </button>
+            <button class="mode-tab" id="tab-camera" onclick="setInputMode('camera')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+              Kamera Live
+            </button>
+          </div>
+
+          <div class="viewport-card" id="viewport-card">
+            <video id="camera-video" autoplay playsinline muted></video>
+            <img id="preview-img" class="preview-img" alt="Preview Meat" />
+            <div class="viewport-placeholder" id="viewport-placeholder">
+              <div class="cam-circle">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+              </div>
+              <span>Belum ada foto daging dipilih</span>
+              <small>Pilih tombol Kamera HP, Galeri, atau Sampel Uji di bawah</small>
+            </div>
+            <div class="vf-corners"></div>
+
+            <div class="camera-controls" id="camera-controls">
+              <button class="cam-mini-btn" onclick="switchCameraFacing()">Flip</button>
+              <button class="shutter-btn" onclick="captureFromVideo()" aria-label="Capture Photo"></button>
+              <button class="cam-mini-btn" onclick="stopCamera()">Tutup</button>
+            </div>
+          </div>
+
+          <!-- Hidden File Inputs: Native Mobile Camera + Gallery -->
+          <input type="file" id="native-camera-input" accept="image/*" capture="environment" style="display:none" onchange="handleFilePicked(event)" />
+          <input type="file" id="gallery-input" accept="image/*" style="display:none" onchange="handleFilePicked(event)" />
+          <canvas id="capture-canvas" style="display:none"></canvas>
+
+          <div class="upload-actions">
+            <button class="upload-pill-btn" onclick="document.getElementById('native-camera-input').click()">
+              📷 Kamera HP
+            </button>
+            <button class="upload-pill-btn" onclick="document.getElementById('gallery-input').click()">
+              🖼️ Pilih Galeri
+            </button>
+          </div>
+
+          <div class="sample-label">Quick Demo Dataset (Uji Cepat Presentasi)</div>
+          <div class="black-pills-row">
+            <button class="black-pill" id="smp-fresh" onclick="pickSample('fresh')">Fresh</button>
+            <button class="black-pill" id="smp-half_fresh" onclick="pickSample('half_fresh')">Half-Fresh</button>
+            <button class="black-pill" id="smp-spoiled" onclick="pickSample('spoiled')">Spoiled</button>
+          </div>
+
+          <button class="cta-crimson" id="btn-analyze" disabled onclick="runAnalysis()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/>
+            </svg>
+            Analyze Freshness with AI
+          </button>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SCREEN 3: RESULT + GRAD-CAM (White Stage + Black Sheet)
+           ===================================================== -->
+      <section id="screen-result" class="screen">
+        <div class="topbar">
+          <button class="icon-btn black" onclick="goScreen('scanner')" aria-label="Back">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+
+          <button class="xai-toggle-pill" id="btn-xai-toggle" onclick="toggleGradcam()">
+            🔥 Grad-CAM: ON
+          </button>
+
+          <button class="icon-btn black" onclick="openDrawer()" aria-label="History">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/>
+            </svg>
+            <span class="badge-count" id="res-history-count">0</span>
+          </button>
+        </div>
+
+        <div class="result-photo-stage">
+          <div class="result-img-box">
+            <img id="res-orig-img" alt="Original Meat" />
+            <img id="res-heatmap-layer" alt="Grad-CAM Heatmap" />
+          </div>
+          <div class="opacity-bar">
+            <span>Original</span>
+            <input type="range" id="xai-slider" min="0" max="85" value="45" oninput="updateHeatmapOpacity(this.value)" />
+            <span id="xai-pct">Grad-CAM 45%</span>
+          </div>
+        </div>
+
+        <div class="black-sheet">
+          <div class="sheet-top-row">
+            <span class="grade-badge" id="res-grade-badge">GRADE A • SAFE</span>
+            <span class="conf-number" id="res-conf">99.4%</span>
+          </div>
+
+          <h2 class="sheet-title" id="res-title">FRESH MEAT</h2>
+          <div class="sheet-meta" id="res-meta">
+            <span>★ MobileNetV2 (2.62M)</span> • <span>237 ms CPU</span>
+          </div>
+
+          <div class="white-pills-row" id="res-tags"></div>
+
+          <div class="prob-box" id="res-probs"></div>
+
+          <div class="advice-card" id="res-advice"></div>
+
+          <button class="cta-crimson" onclick="goScreen('scanner')">
+            Scan Another Meat Cut
+          </button>
+        </div>
+      </section>
+
+      <!-- Loading Overlay -->
+      <div class="loading-overlay" id="loading-overlay">
+        <div class="spinner"></div>
+        <div style="font-size:15px; font-weight:800;">Menganalisis Citra Daging...</div>
+        <div style="font-size:12px; color:#A1A1AA;" id="loading-sub">Menjalankan CNN &amp; Grad-CAM XAI</div>
+      </div>
+
+      <!-- Drawer: History & Paper Benchmark -->
+      <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
+      <aside class="drawer" id="drawer">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:16px;">Model &amp; Scan History</strong>
+          <button class="icon-btn crimson" style="width:34px; height:34px;" onclick="closeDrawer()">✕</button>
+        </div>
+
+        <div class="spec-grid">
+          <div class="spec-box">
+            <small>MobileNetV2 (Edge)</small>
+            <strong>98.24% Acc</strong>
+            <small>2.62M • 246 ms</small>
+          </div>
+          <div class="spec-box">
+            <small>EfficientNetB0 (Best)</small>
+            <strong>99.12% Acc</strong>
+            <small>4.41M • 408 ms</small>
+          </div>
+        </div>
+
+        <div style="font-size:11px; color:#A1A1AA; text-transform:uppercase; letter-spacing:0.08em; font-weight:700; margin-top:4px;">
+          Riwayat Scan Sesi Ini
+        </div>
+        <div id="history-list" style="display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:12px; color:#71717A;">Belum ada riwayat scan.</div>
+        </div>
+
+        <div style="margin-top:auto; font-size:11px; color:#71717A; border-top:1px solid #27272A; padding-top:12px; line-height:1.45;">
+          <strong style="color:#E4E4E7;">Visi Komputer — Telkom University Surabaya</strong><br />
+          Dataset: Meat Freshness (2.266 Citra, 3 Kelas)<br />
+          XAI: Gradient-weighted CAM (Grad-CAM)
+        </div>
+      </aside>
+
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+
+  <script>
+    let selectedModel = 'mobilenetv2';
+    let currentFileBlob = null;
+    let currentSampleKey = null;
+    let cameraStream = null;
+    let facingMode = 'environment';
+    let gradcamEnabled = true;
+    let scanHistory = [];
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function goScreen(name) {
+      if (name !== 'scanner') stopCamera();
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+    }
+
+    function openDirectGallery() {
+      goScreen('scanner');
+      setTimeout(() => document.getElementById('gallery-input').click(), 220);
+    }
+
+    function openDrawer() {
+      document.getElementById('drawer-backdrop').classList.add('open');
+      document.getElementById('drawer').classList.add('open');
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawer-backdrop').classList.remove('open');
+      document.getElementById('drawer').classList.remove('open');
+    }
+
+    function selectModel(key) {
+      selectedModel = key;
+      document.getElementById('opt-mb').classList.toggle('active', key === 'mobilenetv2');
+      document.getElementById('opt-eff').classList.toggle('active', key === 'efficientnetb0');
+      showToast('Model aktif: ' + (key === 'mobilenetv2' ? 'MobileNetV2 (Cepat)' : 'EfficientNetB0 (Akurasi Tertinggi)'));
+    }
+
+    function setInputMode(mode) {
+      document.getElementById('tab-gallery').classList.toggle('active', mode === 'gallery');
+      document.getElementById('tab-camera').classList.toggle('active', mode === 'camera');
+      if (mode === 'camera') {
+        startCamera();
+      } else {
+        stopCamera();
+      }
+    }
+
+    async function startCamera() {
+      stopCamera();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Browser memerlukan HTTPS untuk Live Camera — memakai Kamera HP native...');
+        document.getElementById('native-camera-input').click();
+        setInputMode('gallery');
+        return;
+      }
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: facingMode }, width: { ideal: 720 }, height: { ideal: 720 } },
+          audio: false
+        });
+        const video = document.getElementById('camera-video');
+        video.srcObject = cameraStream;
+        video.style.display = 'block';
+        document.getElementById('preview-img').style.display = 'none';
+        document.getElementById('viewport-placeholder').style.display = 'none';
+        document.getElementById('camera-controls').style.display = 'flex';
+      } catch (err) {
+        showToast('Akses kamera live dibatasi — gunakan tombol Kamera HP');
+        setInputMode('gallery');
+        document.getElementById('native-camera-input').click();
+      }
+    }
+
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      document.getElementById('camera-video').style.display = 'none';
+      document.getElementById('camera-controls').style.display = 'none';
+      const hasPreview = document.getElementById('preview-img').src && document.getElementById('preview-img').style.display === 'block';
+      if (!hasPreview) {
+        document.getElementById('viewport-placeholder').style.display = 'flex';
+      }
+    }
+
+    function switchCameraFacing() {
+      facingMode = (facingMode === 'environment') ? 'user' : 'environment';
+      startCamera();
+    }
+
+    function captureFromVideo() {
+      const video = document.getElementById('camera-video');
+      const canvas = document.getElementById('capture-canvas');
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 640;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(blob => {
+        currentFileBlob = blob;
+        currentSampleKey = null;
+        clearSampleSelection();
+        const url = URL.createObjectURL(blob);
+        showPreviewUrl(url);
+        stopCamera();
+        document.getElementById('tab-gallery').classList.add('active');
+        document.getElementById('tab-camera').classList.remove('active');
+        showToast('Foto berhasil diambil! Klik Analyze.');
+      }, 'image/jpeg', 0.92);
+    }
+
+    function handleFilePicked(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      stopCamera();
+      currentFileBlob = file;
+      currentSampleKey = null;
+      clearSampleSelection();
+      const url = URL.createObjectURL(file);
+      showPreviewUrl(url);
+      ev.target.value = '';
+    }
+
+    function clearSampleSelection() {
+      document.querySelectorAll('.black-pill').forEach(b => b.classList.remove('selected'));
+    }
+
+    function pickSample(key) {
+      stopCamera();
+      currentFileBlob = null;
+      currentSampleKey = key;
+      clearSampleSelection();
+      document.getElementById('smp-' + key).classList.add('selected');
+      showPreviewUrl('/static/samples/sample_' + key + '.jpg');
+      showToast('Sampel uji dipilih: ' + key.replace('_', '-').toUpperCase());
+    }
+
+    function showPreviewUrl(url) {
+      const img = document.getElementById('preview-img');
+      img.src = url;
+      img.style.display = 'block';
+      document.getElementById('viewport-placeholder').style.display = 'none';
+      document.getElementById('btn-analyze').disabled = false;
+    }
+
+    async function runAnalysis() {
+      if (!currentFileBlob && !currentSampleKey) {
+        showToast('Pilih atau ambil foto daging terlebih dahulu.');
+        return;
+      }
+      const overlay = document.getElementById('loading-overlay');
+      document.getElementById('loading-sub').textContent =
+        'Menjalankan ' + (selectedModel === 'mobilenetv2' ? 'MobileNetV2' : 'EfficientNetB0') + ' + Grad-CAM XAI...';
+      overlay.classList.add('show');
+
+      try {
+        const fd = new FormData();
+        fd.append('model', selectedModel);
+        if (currentSampleKey) {
+          fd.append('sample', currentSampleKey);
+        } else {
+          fd.append('image', currentFileBlob, 'capture.jpg');
+        }
+
+        const resp = await fetch('/api/predict', { method: 'POST', body: fd });
+        const data = await resp.json();
+        if (!resp.ok || data.error) {
+          throw new Error(data.error || 'Terjadi kesalahan server.');
+        }
+
+        renderResult(data, true);
+        goScreen('result');
+      } catch (err) {
+        showToast('Error: ' + err.message);
+      } finally {
+        overlay.classList.remove('show');
+      }
+    }
+
+    function renderResult(data, addToHistory) {
+      document.getElementById('res-orig-img').src = data.original_image;
+      document.getElementById('res-heatmap-layer').src = data.heatmap_image;
+      gradcamEnabled = true;
+      document.getElementById('xai-slider').value = 45;
+      updateHeatmapOpacity(45);
+
+      const d = data.diagnosis;
+      const badge = document.getElementById('res-grade-badge');
+      badge.textContent = d.badge_text;
+      badge.style.background = d.status_color;
+
+      document.getElementById('res-conf').textContent = data.confidence.toFixed(1) + '%';
+      document.getElementById('res-title').textContent = d.title;
+      document.getElementById('res-meta').innerHTML =
+        `<span>★ ${data.model.name} (${data.model.params})</span> • <span>${data.latency_ms} ms CPU</span> • <span>${d.subtitle}</span>`;
+
+      const tagsEl = document.getElementById('res-tags');
+      tagsEl.innerHTML = d.tags.map(t => `<span class="white-pill">${t}</span>`).join('');
+
+      const barColors = { 'Fresh': '#22C55E', 'Half-Fresh': '#F59E0B', 'Spoiled': '#EF4444' };
+      const probsEl = document.getElementById('res-probs');
+      probsEl.innerHTML = ['Fresh', 'Half-Fresh', 'Spoiled'].map(cls => {
+        const val = data.probabilities[cls] ?? 0;
+        return `
+          <div class="prob-row">
+            <span>${cls}</span>
+            <div class="prob-track"><div class="prob-fill" style="width:${val}%; background:${barColors[cls]};"></div></div>
+            <span style="text-align:right;">${val.toFixed(1)}%</span>
+          </div>`;
+      }).join('');
+
+      document.getElementById('res-advice').innerHTML =
+        `<strong>Analisis Biokimia:</strong> ${d.biochemical}<br/><strong>Rekomendasi:</strong> ${d.recommendation}`;
+
+      if (addToHistory) {
+        scanHistory.unshift({ ...data, time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) });
+        if (scanHistory.length > 10) scanHistory.pop();
+        updateHistoryUI();
+      }
+    }
+
+    function updateHeatmapOpacity(val) {
+      const v = Number(val);
+      document.getElementById('res-heatmap-layer').style.opacity = (v / 100).toFixed(2);
+      document.getElementById('xai-pct').textContent = 'Grad-CAM ' + v + '%';
+      const btn = document.getElementById('btn-xai-toggle');
+      gradcamEnabled = v > 0;
+      btn.textContent = gradcamEnabled ? '🔥 Grad-CAM: ON' : 'Grad-CAM: OFF';
+      btn.classList.toggle('off', !gradcamEnabled);
+    }
+
+    function toggleGradcam() {
+      const nextVal = gradcamEnabled ? 0 : 45;
+      document.getElementById('xai-slider').value = nextVal;
+      updateHeatmapOpacity(nextVal);
+    }
+
+    function updateHistoryUI() {
+      const count = scanHistory.length;
+      ['hero-history-count', 'scan-history-count', 'res-history-count'].forEach(id => {
+        document.getElementById(id).textContent = count;
+      });
+      const list = document.getElementById('history-list');
+      if (count === 0) {
+        list.innerHTML = '<div style="font-size:12px; color:#71717A;">Belum ada riwayat scan.</div>';
+        return;
+      }
+      list.innerHTML = scanHistory.map((item, idx) => `
+        <div class="history-item" onclick="openHistoryItem(${idx})">
+          <img src="${item.overlay_image}" alt="${item.prediction}" />
+          <div style="flex:1;">
+            <div style="font-size:13px; font-weight:800; color:#FFF;">${item.diagnosis.title}</div>
+            <div style="font-size:11px; color:#A1A1AA;">${item.confidence.toFixed(1)}% • ${item.model.name} • ${item.time}</div>
+          </div>
+          <span style="width:10px; height:10px; border-radius:50%; background:${item.diagnosis.status_color};"></span>
+        </div>
+      `).join('');
+    }
+
+    function openHistoryItem(idx) {
+      renderResult(scanHistory[idx], false);
+      closeDrawer();
+      goScreen('result');
+    }
+  </script>
+</body>
+</html>
