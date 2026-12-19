@@ -137,6 +137,8 @@ class _MeatScannerHomeState extends State<MeatScannerHome>
       _isAnalyzing = true;
       _statusMessage = 'Menjalankan ${_selectedModel.displayName} TFLite...';
     });
+    // Allow loading UI frame to render cleanly before native TFLite inference
+    await Future<void>.delayed(const Duration(milliseconds: 40));
 
     try {
       final result = await _classifier.classifyBytes(
@@ -172,6 +174,7 @@ class _MeatScannerHomeState extends State<MeatScannerHome>
       _selectedModel = newModel;
       _isSwitchingModel = true;
     });
+    await Future<void>.delayed(const Duration(milliseconds: 40));
 
     try {
       final updated = await _classifier.classifyBytes(
@@ -187,7 +190,10 @@ class _MeatScannerHomeState extends State<MeatScannerHome>
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _isSwitchingModel = false);
+      setState(() {
+        _selectedModel = prev.modelType;
+        _isSwitchingModel = false;
+      });
       _showToast('Gagal mengganti model: $e');
     }
   }

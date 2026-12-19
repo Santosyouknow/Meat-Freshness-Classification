@@ -142,6 +142,8 @@ class MeatClassifier {
   };
 
   final Map<MeatModelType, _LoadedEngine> _engines = {};
+  final Map<MeatModelType, Future<_LoadedEngine>> _pendingLoads = {};
+  bool _isBusy = false;
 
   bool isLoaded(MeatModelType type) => _engines.containsKey(type);
 
@@ -149,14 +151,35 @@ class MeatClassifier {
     final existing = _engines[type];
     if (existing != null) return existing;
 
-    final options = InterpreterOptions()..threads = 4;
-    final interpreter = await Interpreter.fromAsset(
-      type.assetPath,
-      options: options,
-    );
+    final pending = _pendingLoads[type];
+    if (pending != null) return pending;
 
-    int probsOutIdx = 1;
-    int camOutIdx = 0;
+    final loadFuture = _createEngine(type);
+    _pendingLoads[type] = loadFuture;
+    try {
+      final engine = await loadFuture;
+      _engines[type] = engine;
+      return engine;
+    } finally {
+      _pendingLoads.remove(type);
+    }
+  }
+
+  Future<_LoadedEngine> _createEngine(MeatModelType type) async {
+    Interpreter interpreter;
+    try {
+      final options = InterpreterOptions()..threads = 2;
+      interpreter = await Interpreter.fromAsset(
+        type.assetPath,
+        options: options,
+      );
+    } catch (_) {
+      // Safe fallback to single-threaded default options if multi-thread init fails
+      interpreter = await Interpreter.fromAsset(type.assetPath);
+    }
+
+    int probsOutIdx = -1;
+    int camOutIdx = -1;
     final outTensors = interpreter.getOutputTensors();
     for (int i = 0; i < outTensors.length; i++) {
       final shape = outTensors[i].shape;
@@ -167,13 +190,18 @@ class MeatClassifier {
       }
     }
 
-    final engine = _LoadedEngine(
+    if (probsOutIdx < 0 || camOutIdx < 0) {
+      interpreter.close();
+      throw Exception(
+        'Struktur output tensor ${type.displayName} tidak valid (probs=$probsOutIdx, cam=$camOutIdx).',
+      );
+    }
+
+    return _LoadedEngine(
       interpreter: interpreter,
       probsOutIdx: probsOutIdx,
       camOutIdx: camOutIdx,
     );
-    _engines[type] = engine;
-    return engine;
   }
 
   void dispose() {
@@ -187,99 +215,107 @@ class MeatClassifier {
     Uint8List rawBytes, {
     required MeatModelType modelType,
   }) async {
-    final engine = await loadModel(modelType);
-
-    final decoded = img.decodeImage(rawBytes);
-    if (decoded == null) {
-      throw Exception('Gagal membaca format gambar.');
+    if (_isBusy) {
+      throw Exception('AI sedang memproses gambar sebelumnya, tunggu sebentar.');
     }
+    _isBusy = true;
+    try {
+      final engine = await loadModel(modelType);
 
-    // Correct EXIF camera rotation automatically
-    final oriented = img.bakeOrientation(decoded);
+      final decoded = img.decodeImage(rawBytes);
+      if (decoded == null) {
+        throw Exception('Gagal membaca format gambar.');
+      }
 
-    // Center-crop square for clean visual framing + 224x224 resize
-    final minSide = math.min(oriented.width, oriented.height);
-    final cropX = (oriented.width - minSide) ~/ 2;
-    final cropY = (oriented.height - minSide) ~/ 2;
-    final cropped = img.copyCrop(
-      oriented,
-      x: cropX,
-      y: cropY,
-      width: minSide,
-      height: minSide,
-    );
+      // Correct EXIF camera rotation automatically
+      final oriented = img.bakeOrientation(decoded);
 
-    final previewImg = img.copyResize(cropped, width: 448, height: 448);
-    final modelImg = img.copyResize(
-      cropped,
-      width: 224,
-      height: 224,
-      interpolation: img.Interpolation.average,
-    );
+      // Center-crop square for clean visual framing + 224x224 resize
+      final minSide = math.min(oriented.width, oriented.height);
+      final cropX = (oriented.width - minSide) ~/ 2;
+      final cropY = (oriented.height - minSide) ~/ 2;
+      final cropped = img.copyCrop(
+        oriented,
+        x: cropX,
+        y: cropY,
+        width: minSide,
+        height: minSide,
+      );
 
-    // Model-specific preprocessing:
-    // MobileNetV2 -> [-1.0, 1.0] | EfficientNetB0 -> [0.0, 255.0]
-    final inputBuffer = Float32List(1 * 224 * 224 * 3);
-    int ptr = 0;
-    final normMinusOne = modelType.normalizeMinusOneToOne;
-    for (int y = 0; y < 224; y++) {
-      for (int x = 0; x < 224; x++) {
-        final px = modelImg.getPixel(x, y);
-        if (normMinusOne) {
-          inputBuffer[ptr++] = (px.r / 127.5) - 1.0;
-          inputBuffer[ptr++] = (px.g / 127.5) - 1.0;
-          inputBuffer[ptr++] = (px.b / 127.5) - 1.0;
-        } else {
-          inputBuffer[ptr++] = px.r.toDouble();
-          inputBuffer[ptr++] = px.g.toDouble();
-          inputBuffer[ptr++] = px.b.toDouble();
+      final previewImg = img.copyResize(cropped, width: 448, height: 448);
+      final modelImg = img.copyResize(
+        cropped,
+        width: 224,
+        height: 224,
+        interpolation: img.Interpolation.average,
+      );
+
+      // Model-specific preprocessing:
+      // MobileNetV2 -> [-1.0, 1.0] | EfficientNetB0 -> [0.0, 255.0]
+      final inputBuffer = Float32List(1 * 224 * 224 * 3);
+      int ptr = 0;
+      final normMinusOne = modelType.normalizeMinusOneToOne;
+      for (int y = 0; y < 224; y++) {
+        for (int x = 0; x < 224; x++) {
+          final px = modelImg.getPixel(x, y);
+          if (normMinusOne) {
+            inputBuffer[ptr++] = (px.r / 127.5) - 1.0;
+            inputBuffer[ptr++] = (px.g / 127.5) - 1.0;
+            inputBuffer[ptr++] = (px.b / 127.5) - 1.0;
+          } else {
+            inputBuffer[ptr++] = px.r.toDouble();
+            inputBuffer[ptr++] = px.g.toDouble();
+            inputBuffer[ptr++] = px.b.toDouble();
+          }
         }
       }
+
+      final inputReshaped = inputBuffer.reshape([1, 224, 224, 3]);
+      final probsOut = List.generate(1, (_) => List<double>.filled(3, 0.0));
+      final camOut = List.generate(
+        1,
+        (_) => List.generate(7, (_) => List<double>.filled(7, 0.0)),
+      );
+
+      final Map<int, Object> outputs = {
+        engine.probsOutIdx: probsOut,
+        engine.camOutIdx: camOut,
+      };
+
+      final sw = Stopwatch()..start();
+      engine.interpreter.runForMultipleInputs([inputReshaped], outputs);
+      sw.stop();
+
+      final probs = probsOut[0];
+      int bestIdx = 0;
+      for (int i = 1; i < probs.length; i++) {
+        if (probs[i] > probs[bestIdx]) bestIdx = i;
+      }
+
+      final label = classes[bestIdx];
+      final confidence = probs[bestIdx] * 100.0;
+      final probMap = <String, double>{
+        for (int i = 0; i < classes.length; i++) classes[i]: probs[i] * 100.0,
+      };
+
+      final heatmapBytes = _renderJetHeatmapPng(camOut[0], size: 224);
+      final previewJpg = Uint8List.fromList(img.encodeJpg(previewImg, quality: 90));
+
+      return ScanResult(
+        modelType: modelType,
+        label: label,
+        confidence: confidence,
+        probabilities: probMap,
+        latencyMs: sw.elapsedMicroseconds / 1000.0,
+        rawInputBytes: rawBytes,
+        originalBytes: previewJpg,
+        heatmapPngBytes: heatmapBytes,
+        meta: diagnosisMap[label]!,
+        timestamp: DateTime.now(),
+      );
+    } finally {
+      _isBusy = false;
     }
-
-    final inputReshaped = inputBuffer.reshape([1, 224, 224, 3]);
-    final probsOut = List.generate(1, (_) => List<double>.filled(3, 0.0));
-    final camOut = List.generate(
-      1,
-      (_) => List.generate(7, (_) => List<double>.filled(7, 0.0)),
-    );
-
-    final Map<int, Object> outputs = {
-      engine.probsOutIdx: probsOut,
-      engine.camOutIdx: camOut,
-    };
-
-    final sw = Stopwatch()..start();
-    engine.interpreter.runForMultipleInputs([inputReshaped], outputs);
-    sw.stop();
-
-    final probs = probsOut[0];
-    int bestIdx = 0;
-    for (int i = 1; i < probs.length; i++) {
-      if (probs[i] > probs[bestIdx]) bestIdx = i;
-    }
-
-    final label = classes[bestIdx];
-    final confidence = probs[bestIdx] * 100.0;
-    final probMap = <String, double>{
-      for (int i = 0; i < classes.length; i++) classes[i]: probs[i] * 100.0,
-    };
-
-    final heatmapBytes = _renderJetHeatmapPng(camOut[0], size: 224);
-    final previewJpg = Uint8List.fromList(img.encodeJpg(previewImg, quality: 90));
-
-    return ScanResult(
-      modelType: modelType,
-      label: label,
-      confidence: confidence,
-      probabilities: probMap,
-      latencyMs: sw.elapsedMicroseconds / 1000.0,
-      rawInputBytes: rawBytes,
-      originalBytes: previewJpg,
-      heatmapPngBytes: heatmapBytes,
-      meta: diagnosisMap[label]!,
-      timestamp: DateTime.now(),
-    );
   }
 
   /// Bilinearly upsamples the 7x7 spatial activation map and maps to JET colormap.

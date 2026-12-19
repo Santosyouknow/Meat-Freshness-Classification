@@ -1,7 +1,7 @@
 name: fresh_meat_scanner
 description: "Fresh Meat Scanner — Modern Offline Dual-AI Meat Freshness Classifier (MobileNetV2 & EfficientNetB0 TFLite + Spatial CAM)."
 publish_to: 'none'
-version: 2.0.0+2
+version: 2.1.0+3
 
 environment:
   sdk: ^3.14.3
