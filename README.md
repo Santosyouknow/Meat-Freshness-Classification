@@ -1,153 +1,99 @@
-# Klasifikasi Kesegaran Daging Berbasis CNN & Explainable AI (Grad-CAM) + Aplikasi Android Offline (TFLite)
+# Leakage-Free Evaluation of Custom CNN & Lightweight Transfer Learning with Grad-CAM for Meat Freshness Classification
 
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB.svg)](https://www.python.org/)
 [![TensorFlow](https://img.shields.io/badge/TensorFlow-2.16%20%7C%20TFLite%20FP16-FF6F00.svg)](https://www.tensorflow.org/)
-[![Flutter](https://img.shields.io/badge/Flutter-Android%20APK%20v2.0%20(38.9%20MB)-02569B.svg)](https://flutter.dev/)
-[![Test Accuracy](https://img.shields.io/badge/Best%20Test%20Accuracy-99.12%25-10B981.svg)](#hasil-eksperimen-4-model-ieee)
-[![Spoiled Recall](https://img.shields.io/badge/Spoiled%20Recall-100.00%25-DC2626.svg)](#hasil-eksperimen-4-model-ieee)
-[![Reproducible](https://img.shields.io/badge/Seed-42%20(70%2F15%2F15)-6366F1.svg)](Meat_Freshness_CNN_IEEE_Experiment.ipynb)
+[![Flutter](https://img.shields.io/badge/Flutter-Android%20APK%20v2.1%20Offline-02569B.svg)](https://flutter.dev/)
+[![3-Seed Acc](https://img.shields.io/badge/3--Seed%20Leakage--Free%20Acc-98.53%25-10B981.svg)](#hasil-eksperimen-5-model-leakage-free-3-seed)
+[![Near-Dup Audit](https://img.shields.io/badge/Data%20Leakage-0%25%20(Group%20Split)-DC2626.svg)](#audit-near-duplicate--kebocoran-data)
+[![IEEE Conference](https://img.shields.io/badge/Paper-IEEE%20Conference%20(6%20Hal)-6366F1.svg)](Kelompok_PaperCNN_IEEE.pdf)
 
-> **Tugas Besar & Paper IEEE Conference — Mata Kuliah Visi Komputer**  
-> **Program Studi S1 Sains Data / Informatika — Telkom University Kampus Surabaya**
+> **Tugas Besar Final & Paper IEEE Conference — Mata Kuliah Visi Komputer**  
+> **Program Studi S1 Informatika, Direktorat Kampus Surabaya, Telkom University**  
+> **Dosen Pengampu & Corresponding Author:** Tanzilal Mustaqim (`tanzilal@telkomuniversity.ac.id`)
 
 ---
 
 ## Ringkasan Proyek
 
-Repositori ini memuat keseluruhan implementasi *end-to-end* untuk klasifikasi mutu kesegaran daging 3 kelas (**`Fresh`**, **`Half-Fresh`**, **`Spoiled`**) secara non-destruktif berbasis citra RGB:
+Repositori ini memuat seluruh paket final *end-to-end* untuk klasifikasi mutu kesegaran daging 3 kelas (**`Fresh`**, **`Half-Fresh`**, **`Spoiled`**) yang telah direvisi menyeluruh sesuai 21 poin review IEEE Conference:
 
-1. **Eksperimen Reproducible 4 Model CNN (Paper IEEE Conference):** Membandingkan **Custom CNN (Baseline)**, **Custom CNN + Augmentasi & Dropout**, **MobileNetV2 (Transfer Learning)**, dan **EfficientNetB0 (Transfer Learning)** pada dataset publik Kaggle Meat Freshness (**2.266 citra**) dengan **Stratified Split 70/15/15** dan **`seed = 42`**.
-2. **Explainable AI (Grad-CAM & Spatial CAM):** Memvalidasi secara visual bahwa keputusan AI berfokus pada pigmen mioglobin dan tekstur jaringan daging—bukan nampan atau latar belakang.
-3. **Aplikasi Android 100% Offline (`FreshMeatScanner.apk`):** Aplikasi mobile native berbasis **Flutter + TensorFlow Lite (`flutter_litert`, FP16 dual-output, 4.95 MB)** yang dapat memotret langsung dari kamera HP, mengambil foto dari galeri, menjalankan inferensi offline tanpa internet, dan menampilkan *overlay* peta atensi CAM real-time.
-4. **Panduan Presentasi & Live Demo VS Code:** Skrip demo bersih ([`presentasi_vscode_demo.py`](presentasi_vscode_demo.py)) serta buku panduan belajar & 25 Q&A presentasi dosen ([`Buku_Panduan_Belajar_dan_QA_Presentasi.pdf`](Buku_Panduan_Belajar_dan_QA_Presentasi.pdf)).
-
----
-
-## Unduh Aplikasi Android (`FreshMeatScanner.apk` v2.0 — Dual AI + Logo 3D)
-
-- **Download APK (38.9 MB, Android `arm64-v8a`, 100% Offline):**  
-  [FreshMeatScanner.apk (Direct Download)](https://github.com/Santosyouknow/Meat-Freshness-Classification/raw/main/FreshMeatScanner.apk)
-- **Fitur APK v2.0:**
-  - **Dual-Model Offline Switcher (`MobileNetV2` ↔ `EfficientNetB0`):** ganti model langsung di layar pemindai maupun di layar hasil untuk membandingkan akurasi & latensi (ms) secara real-time pada foto yang sama tanpa internet.
-  - **UI Modern + Logo 3D Kustom:** tampilan *glassmorphism* + *Bento cards*, ikon aplikasi 3D di home screen Android, animasi *optical scan beam*, dan viewfinder kamera pro.
-  - **Kamera HP, Galeri HP & 3 Sampel Dataset Cepat** (`Fresh`, `Half-Fresh`, `Spoiled`) + *overlay* heatmap Spatial CAM XAI dengan slider transparansi + riwayat pindaian sesi.
+1. **Audit *Near-Duplicate* & *Leakage-Free Stratified Group Split*:** Menggunakan **64-bit dHash (≤ 6)** dan **embedding cosine MobileNetV2 (≥ 0,94)** pada 2.266 citra Kaggle, ditemukan **`904` citra *near-duplicate*** (`1.673` klaster visual unik) yang menyebabkan **`29,71%` (`101/340`) kebocoran data uji** pada split acak biasa. Kami menggantinya dengan **Stratified Group Split 70/15/15 (0% kebocoran)** lintas **3 seed (`42, 43, 44`)**.
+2. **Benchmark 5 Model + *Selective Fine-Tuning* + *Ablation Study* + Uji McNemar:** Membandingkan Custom CNN Baseline, Regularized Custom CNN (`±36°` rotasi), MobileNetV2 (Frozen), EfficientNetB0 (Frozen), dan **EfficientNetB0 (Fine-Tuned `block7a + top_conv`, `lr = 1e-5`)**, plus ablasi terkendali (`w/o RandomContrast`, `w/o BatchNorm`, & `Naive vs Group Split`).
+3. **Explainable AI (Grad-CAM) & Analisis Risiko Keamanan Pangan (`False-Fresh`):** Melaporkan eksplisit kesalahan `Half-Fresh/Spoiled → Fresh`, Grad-CAM untuk **EfficientNetB0 (model terbaik)**, **MobileNetV2**, dan **citra salah klasifikasi** (*specular glare* & latar meja).
+4. **Aplikasi Android 100% Offline (`FreshMeatScanner.apk` v2.1):** Aplikasi Flutter + `flutter_litert` dengan logo 3D kustom, **switcher langsung `MobileNetV2` ↔ `EfficientNetB0`**, model TFLite FP16 statis (`0` dynamic tensor, `4,95 MB` / `8,39 MB`, `13,9–23,0 ms` XNNPACK), dan overlay heatmap Spatial CAM real-time.
 
 ---
 
-## Hasil Eksperimen 4 Model (IEEE)
+## Unduh Berkas Final & Aplikasi Android
 
-Evaluasi dilakukan pada **Held-Out Test Set** independen (**340 citra**: `128 Fresh`, `119 Half-Fresh`, `93 Spoiled`), tanpa *data leakage* (`seed = 42`, `224×224`, `20 epoch`):
+- **Paper IEEE Conference Final (≤ 6 Halaman):** [`Kelompok_PaperCNN_IEEE.pdf`](Kelompok_PaperCNN_IEEE.pdf) | [`Kelompok_PaperCNN_IEEE.docx`](Kelompok_PaperCNN_IEEE.docx) | [`references_ieee_mendeley.bib`](references_ieee_mendeley.bib)
+- **Lampiran NIM & Kontribusi Kelompok (Untuk Dosen):** [`Lembar_NIM_dan_Kontribusi_Kelompok.pdf`](Lembar_NIM_dan_Kontribusi_Kelompok.pdf)
+- **Slide Presentasi Final (16 Slide — 12 Menit + 5 Menit Q&A):** [`Presentasi_Final_Tubes_Visi_Komputer.pdf`](Presentasi_Final_Tubes_Visi_Komputer.pdf) | [`Presentasi_Final_Tubes_Visi_Komputer.pptx`](Presentasi_Final_Tubes_Visi_Komputer.pptx)
+- **Aplikasi Android 100% Offline v2.1 (`arm64-v8a`):** [Download `FreshMeatScanner.apk`](https://github.com/Santosyouknow/Meat-Freshness-Classification/raw/main/FreshMeatScanner.apk)
 
-| Model | Test Accuracy | Macro F1-Score | Spoiled Recall | Total Params | Train Time (CPU) | Inference Latency (CPU) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Custom CNN (Baseline) | 90.00% | 90.58% | 93.55% (87/93) | 110,147 | 342.9 s | 25.8 ms |
-| Custom CNN + Aug & Dropout | 87.94% | 88.92% | **100.00% (93/93)** | 110,819 | 627.1 s | 24.2 ms |
-| **MobileNetV2 (Transfer Learning)** | **98.24%** | **98.38%** | **100.00% (93/93)** | **2,620,227** | **52.8 s** | **246.5 ms** |
-| **EfficientNetB0 (Transfer Learning)** | **99.12%** | **99.19%** | **100.00% (93/93)** | 4,411,814 | 90.4 s | 408.2 ms |
+---
 
-> **Temuan Kunci Deployment:** **EfficientNetB0** meraih akurasi tertinggi (**99.12%**, hanya 3 kesalahan pada batas `Fresh <-> Half-Fresh`), sedangkan **MobileNetV2** dipilih sebagai mesin on-device di **`FreshMeatScanner.apk`** karena **40.6% lebih ringan**, **39.6% lebih cepat**, ukuran model TFLite FP16 hanya **4.95 MB**, dan tetap mempertahankan **100.00% Spoiled Recall** (0 daging busuk lolos).
+## Audit Near-Duplicate & Kebocoran Data
 
-### Visualisasi Utama Paper IEEE
+| Metrik Audit Dataset (Kaggle, `N = 2.266`) | Hasil Terukur |
+| :--- | :---: |
+| Near-Duplicate via 64-bit dHash (`Hamming ≤ 6`) | `481` citra |
+| Near-Duplicate via Cosine Embedding (`≥ 0.94`, intra-kelas) | `824` citra |
+| Gabungan Near-Duplicate → Klaster Visual Unik | **`904` citra → `1.673` klaster** |
+| Kebocoran Data Uji pada Split Acak Biasa (`seed=42`) | **`101 / 340` (`29,71%`)** |
+| Inflasi Akurasi Split Acak (3-Seed Mean) | `MobileNetV2: +0,59 pp` \| `EfficientNetB0: +0,88 pp` |
+| Kebocoran pada Protokol Kami (`Stratified Group Split`) | **`0 / 1.021` (`0,00%`)** |
 
-| Kurva Pelatihan (Loss & Akurasi) | Confusion Matrix 4 Model |
+---
+
+## Hasil Eksperimen 5 Model (Leakage-Free, 3-Seed `Mean ± Std`)
+
+Dieksekusi pada **Intel Core i5-8300H (4C/8T, 2.30 GHz, 15.8 GB RAM)**, Python 3.12, TensorFlow 2.16.2 (`n = 1.021` total citra uji lintas seed `42, 43, 44`):
+
+| Model Architecture | Test Accuracy (3 Seeds) | Macro F1 (3 Seeds) | Spoiled Recall | False-Fresh (3s) | Total Params | Train Time | Keras CPU | TFLite FP16 (XNNPACK) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Custom CNN (Baseline) | `87.17 ± 1.40%` | `88.01 ± 1.41%` | `93.04%` | `64` (`10` Sp) | `110,147` | `271.4 s` | `25.8 ms` | — |
+| Custom CNN + Aug & Dropout | `85.50 ± 4.03%` | `85.94 ± 4.55%` | `97.92%` | `102` (`4` Sp) | `110,819` | `578.6 s` | `24.2 ms` | — |
+| **MobileNetV2 (Frozen TL)** | `97.26 ± 1.72%` | `97.44 ± 1.61%` | `99.65%` | `9` (`0` Sp) | `2,620,227` | **`55.3 s`** | `246.5 ms` | **`4.95 MB · 13.9 ms`** |
+| **EfficientNetB0 (Frozen TL)** | **`98.53 ± 0.51%`** | **`98.63 ± 0.48%`** | **`100.00%`** | `6` (`0` Sp) | `4,411,814` | `71.2 s` | `408.2 ms` | `8.39 MB · 23.0 ms` |
+| **EfficientNetB0 (Fine-Tuned)** | `98.33 ± 0.61%` | `98.45 ± 0.55%` | **`100.00%`** | **`3` (`0` Sp)** | `4,411,814` | `142.3 s` | `408.2 ms` | `8.39 MB · 23.0 ms` |
+
+- **Exact McNemar Test (`n = 1.021`):** Baseline vs. EfficientNetB0 FT `p = 2.55 × 10⁻²⁷`; MobileNetV2 vs. EfficientNetB0 Frozen `p = 0.0294 < 0.05` (signifikan); EfficientNetB0 Frozen vs. Fine-Tuned `p = 0.7905` (akurasi setara namun Fine-Tuning memangkas *False-Fresh* hingga **50%**: `6 → 3`).
+- **Controlled Ablation Study (Seed 42):**
+  - `Model 2 Full (Aug + BN + Drop)`: `80.88%` Acc, `Max ValLoss = 4.x`
+  - `Model 2 w/o RandomContrast`: **`91.18%` Acc (`+10.30 pp`!)**, membuktikan jitter kontras mengganggu warna mioglobin!
+  - `Model 2 w/o BatchNorm`: `Max ValLoss = 1.26` (`Std = 0.20`, **7× lebih stabil!**), membuktikan *BN running-stats drift* pemicu utama lonjakan `val_loss`.
+
+### Visualisasi Utama Paper IEEE (`ieee_final_figures/`, 300 DPI)
+
+| Kurva Pelatihan & Ablation Study | Confusion Matrix 4 Model (Seed 42) |
 | :---: | :---: |
-| ![Training Curves](ieee_figures/fig4_training_curves.png) | ![Confusion Matrices](ieee_figures/fig5_confusion_matrices.png) |
+| ![Training & Ablation](ieee_final_figures/fig4_training_curves_ablation.png) | ![Confusion Matrices](ieee_final_figures/fig5_confusion_matrices.png) |
 
-| Validasi Explainable AI (Grad-CAM) | Analisis Salah Klasifikasi |
+| Analisis Salah Klasifikasi + Grad-CAM | Grad-CAM: EfficientNetB0 vs MobileNetV2 |
 | :---: | :---: |
-| ![Grad-CAM](ieee_figures/fig6_gradcam_mobilenetv2.png) | ![Misclassifications](ieee_figures/fig7_misclassifications.png) |
+| ![Misclass Grad-CAM](ieee_final_figures/fig6_misclass_gradcam.png) | ![Grad-CAM Comparison](ieee_final_figures/fig7_gradcam_comparison.png) |
 
 ---
 
-## Panduan Presentasi & Menjalankan Kode di VS Code
+## Panduan Reproduksi & Live Demo di VS Code
 
-### 1. Instalasi Dependensi Python
 ```bash
-pip install tensorflow opencv-python matplotlib seaborn pandas scikit-learn flask
-```
+# 1. Instal dependensi Python
+pip install tensorflow opencv-python matplotlib seaborn pandas scikit-learn scipy
 
-### 2. Live Demo Presentasi di Terminal VS Code (Direkomendasikan)
-Menampilkan ringkasan dataset `70/15/15`, tabel perbandingan 4 model IEEE, serta inferensi langsung model TFLite offline (identik dengan APK Android) beserta heatmap CAM XAI:
-```bash
+# 2. Live demo cepat presentasi di Terminal VS Code (Audit + Tabel 3-Seed + Ablasi + Dual TFLite)
 python presentasi_vscode_demo.py
-```
-Untuk menguji satu foto daging kustom sekaligus menampilkan jendela visualisasi:
-```bash
-python presentasi_vscode_demo.py --image "flutter_meat_scanner/assets/samples/sample_fresh.jpg" --show
-```
 
-### 3. Reproduksi Penuh Eksperimen 4 Model IEEE (`seed = 42`)
-- Jalankan notebook Jupyter di VS Code / Google Colab: [`Meat_Freshness_CNN_IEEE_Experiment.ipynb`](Meat_Freshness_CNN_IEEE_Experiment.ipynb)
-- Atau via skrip Python bersih:
-```bash
-python ieee_cnn_experiment.py
-```
+# 3. Reproduksi penuh eksperimen 3-seed anti-kebocoran, ablation, fine-tuning & 7 gambar 300 DPI
+python ieee_final_experiment.py
 
-### 4. Konversi Ulang Model Keras ke TFLite FP16 Dual-Output
-```bash
+# 4. Konversi ulang static-shape [1,224,224,3] FP16 TFLite (MobileNetV2 & EfficientNetB0)
 python export_tflite_model.py
 ```
 
-### 5. Build Ulang Aplikasi Android Flutter (Opsional)
-```bash
-cd flutter_meat_scanner
-flutter pub get
-flutter test
-flutter build apk --release --split-per-abi
-```
-
-### 6. Menjalankan Versi Web PWA Lokal (Opsional / Alternatif Laptop)
-```bash
-python mobile_app/app.py
-```
-Buka `http://localhost:5000` di browser laptop atau HP pada jaringan Wi-Fi yang sama.
-
 ---
 
-## Struktur Repositori
-
-```text
-Meat-Freshness-Classification/
-├── FreshMeatScanner.apk                         # Installer Android 100% Offline (30.0 MB, arm64-v8a)
-├── Kelompok_PaperCNN_IEEE.pdf                   # Paper IEEE Conference (6 halaman, 2 kolom)
-├── Kelompok_PaperCNN_IEEE.docx                  # File sumber Word Paper IEEE (live citations)
-├── references_ieee_mendeley.bib                 # Daftar pustaka BibTeX (14 referensi IEEE)
-├── Buku_Panduan_Belajar_dan_QA_Presentasi.pdf   # Buku panduan presentasi & 25 Q&A dosen
-├── Buku_Panduan_Belajar_dan_QA_Presentasi.docx  # File sumber Word buku panduan
-├── Buku_Panduan_Belajar_dan_QA_Presentasi.md    # Versi Markdown buku panduan
-│
-├── Meat_Freshness_CNN_IEEE_Experiment.ipynb     # Notebook reproducible 4 model (seed=42)
-├── ieee_cnn_experiment.py                       # Skrip pelatihan & evaluasi 4 model IEEE
-├── ieee_experiment_results.json                 # Rekap metrik lengkap 4 model
-├── presentasi_vscode_demo.py                    # Skrip demo bersih khusus presentasi VS Code
-├── export_tflite_model.py                       # Skrip konversi MobileNetV2 Keras -> TFLite FP16
-├── demo_predict.py                              # Skrip inferensi tunggal + Grad-CAM Keras
-├── eda_dataset.py                               # Skrip eksplorasi statistik dataset
-├── mobilenetv2_meat_head.keras                  # Bobot classifier head MobileNetV2
-├── efficientnetb0_meat_head.keras               # Bobot classifier head EfficientNetB0
-├── meat_freshness_mobilenetv2.tflite            # Model FP16 dual-output on-device (4.95 MB)
-│
-├── flutter_meat_scanner/                        # Source code aplikasi Android native (Flutter)
-│   ├── lib/main.dart                            # UI 3 layar (Hero, Scanner, Result + CAM Slider)
-│   ├── lib/meat_classifier.dart                 # Engine TFLite on-device + renderer heatmap JET
-│   ├── assets/models/                           # Model TFLite tertanam di APK
-│   └── assets/samples/                          # 3 sampel uji bawaan (Fresh, Half-Fresh, Spoiled)
-│
-├── mobile_app/                                  # Aplikasi Web PWA + Backend Flask (opsional)
-├── ieee_figures/                                # 7 gambar resolusi tinggi (300 DPI) Paper IEEE
-├── archive (2)/                                 # Dataset Kaggle Meat Freshness (2.266 citra)
-├── .vscode/settings.json                        # Konfigurasi tampilan bersih VS Code
-└── README.md                                    # Dokumentasi resmi repositori
-```
-
----
-
-## Tim Kelompok & Kontribusi
-
-| No. | Nama Anggota | NIM | Kontribusi Utama |
-| :---: | :--- | :---: | :--- |
-| 1 | **Pinaringan Iman Santoso** | `1203230037` | Desain eksperimen 4 model CNN, integrasi Grad-CAM, pengembangan Flutter Android APK & TFLite |
-| 2 | **Gabriel Chrisoberryl Guevara Kaawoan** | `1203230041` | Kurasi dataset, stratified split 70/15/15, preprocessing & pipeline augmentasi |
-| 3 | **Rizkia Putra Raditya** | `1203230083` | Evaluasi metrik kuantitatif, confusion matrix, analisis kesalahan klasifikasi & tabel IEEE |
-| 4 | **Jonathan Ferdinand Mayon** | `1203230087` | Tinjauan pustaka (*Related Work*), manajemen sitasi IEEE & penulisan naskah |
-| 5 | **Eldhien Anggi Dermawan Rambe** | `1203230109` | Visualisasi grafik/gambar 300 DPI, pengujian aplikasi, dokumentasi & penyusunan presentasi |
+## Tim Penulis & Kontribusi
+- **Corresponding Author / Dosen Pengampu:** **Tanzilal Mustaqim\*** (`tanzilal@telkomuniversity.ac.id`) — *S1 Informatika, Direktorat Kampus Surabaya, Telkom University*
+- **Anggota Kelompok:** Pinaringan Iman Santoso (`1203230037`), Gabriel Chrisoberryl Guevara Kaawoan (`1203230041`), Rizkia Putra Raditya (`1203230083`), Jonathan Ferdinand Mayon (`1203230087`), Eldhien Anggi Dermawan Rambe (`1203230109`). Rincian kontribusi tersedia di [`Lembar_NIM_dan_Kontribusi_Kelompok.pdf`](Lembar_NIM_dan_Kontribusi_Kelompok.pdf).
