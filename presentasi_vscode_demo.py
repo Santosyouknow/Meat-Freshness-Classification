@@ -2,8 +2,8 @@
 ===============================================================================
   PRESENTASI LIVE DEMO (VS CODE) — KLASIFIKASI KESEGARAN DAGING & XAI (CAM)
 ===============================================================================
-Proyek  : Leakage-Free Evaluation of Custom CNN & Lightweight Transfer Learning
-          with Grad-CAM for Meat Freshness Classification
+Proyek  : Comparative Evaluation of Custom CNN and Lightweight Transfer Learning
+          Architectures with Grad-CAM for Automated Meat Freshness Classification
 Kampus  : S1 Informatika, Direktorat Kampus Surabaya, Telkom University
 Dosen   : Tanzilal Mustaqim (Corresponding Author — tanzilal@telkomuniversity.ac.id)
 GitHub  : https://github.com/Santosyouknow/Meat-Freshness-Classification

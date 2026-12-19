@@ -1,4 +1,4 @@
-# Leakage-Free Evaluation of Custom CNN & Lightweight Transfer Learning with Grad-CAM for Meat Freshness Classification
+# Comparative Evaluation of Custom CNN and Lightweight Transfer Learning Architectures with Grad-CAM for Automated Meat Freshness Classification
 
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB.svg)](https://www.python.org/)
 [![TensorFlow](https://img.shields.io/badge/TensorFlow-2.16%20%7C%20TFLite%20FP16-FF6F00.svg)](https://www.tensorflow.org/)
